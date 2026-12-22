@@ -13,13 +13,6 @@ const MAX_FONT_BYTES = 160 * 1024;
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const BASE_ASCII_PUNCT = (() => {
-  let out = " ";
-  for (let c = 0x20; c <= 0x7e; c++) out += String.fromCharCode(c);
-  out += "—–·，。！？；：、“”‘’（）《》【】、…～￥℃×÷±→←↑↓↗★☆※";
-  return out;
-})();
-
 function walk(dirPath, exts) {
   if (!fs.existsSync(dirPath)) return [];
   const results = [];
@@ -31,7 +24,8 @@ function walk(dirPath, exts) {
   return results.sort();
 }
 
-const MINIMAL_DISPLAY_ASCII = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?·—–-/()[]“”‘’《》「」…";
+const MINIMAL_DISPLAY_ASCII =
+  " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?·—–-/()[]“”‘’《》「」…";
 
 function collectSerifChars(files, mode) {
   const chars = new Set([...MINIMAL_DISPLAY_ASCII]);
@@ -40,10 +34,15 @@ function collectSerifChars(files, mode) {
   for (const f of files) {
     const content = fs.readFileSync(f, "utf8");
     if (mode === "regular") {
-      for (const m of content.matchAll(/(?:epigraph|shortTitle|tagline)\s*:\s*"([^"]+)"/g)) {
+      for (const m of content.matchAll(
+        /(?:title|shortTitle|cardSubtitle|epigraph|tagline)\s*:\s*"([^"]+)"/g
+      )) {
         textBlocks.push(m[1]);
       }
-      textBlocks.push("中文互联网年代切片与互动视觉小说档案馆天琴座");
+      for (const m of content.matchAll(/<(?:h1|h2)[^>]*>([\s\S]*?)<\/(?:h1|h2)>/g)) {
+        textBlocks.push(m[1].replace(/<[^>]+>/g, " "));
+      }
+      textBlocks.push("LYRA 天琴座关于作品总览未找到该页面");
     } else {
       for (const m of content.matchAll(/(?:title|shortTitle|tagline)\s*:\s*"([^"]+)"/g)) {
         textBlocks.push(m[1]);
@@ -51,7 +50,9 @@ function collectSerifChars(files, mode) {
       for (const m of content.matchAll(/<(?:h1|h2)[^>]*>([\s\S]*?)<\/(?:h1|h2)>/g)) {
         textBlocks.push(m[1].replace(/<[^>]+>/g, " "));
       }
-      textBlocks.push("LYRA ARCHIVE 中文互联网年代切片与互动视觉小说档案馆编纂说明开放索引此卷尚未归档天琴座四卷编年对照表关于作品档案规格无剧透内容梗概分幕索引原型出处与虚实边界制作与体验特色常见问题相关参考与署名一二三四五当前公开目录边界");
+      textBlocks.push(
+        "LYRA 天琴座关于作品总览对照表创作原则与隐私承诺常见问题质量护栏与开放协议作品档案规格无剧透内容梗概分幕索引原型出处与虚实边界制作与体验特色相关参考与署名未找到该页面"
+      );
     }
   }
 

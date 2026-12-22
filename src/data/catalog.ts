@@ -67,6 +67,10 @@ export interface WorkEntry {
   genreSchema: readonly string[];
   accentDark: string;
   accentLight: string;
+  cardSubtitle: string;
+  coverFocal: string;
+  ribbonLabel?: string;
+  ribbonTone?: "crimson" | "slate";
   epigraph: string;
   sourceBasis: string;
   answerFirstSummary: string;
@@ -84,10 +88,10 @@ export interface WorkEntry {
 
 export const SITE_META = {
   name: "Lyra · 天琴座",
-  englishName: "Lyra Archive",
-  tagline: "中文互联网年代切片与互动视觉小说档案馆",
+  englishName: "Lyra",
+  tagline: "免费网页互动视觉小说作品集",
   description:
-    "Lyra（天琴座）是 Yaology 宇宙轨道 IV「温存与记忆之轨」下的免费免安装网页互动视觉小说作品集。以精确到年份的民间记忆与公共舆论切片为母题，支持手机、微信与桌面浏览器直接在线阅读，所有阅读进度仅保存在本地浏览器，零注册零追踪。",
+    "Lyra（天琴座）是 Yaology 宇宙轨道 IV「温存与记忆之轨」下的独立互动视觉小说作品集。收录取材于真实记忆与公共事件的免费免安装网页故事书，支持手机、微信与桌面浏览器即开即读，阅读进度仅保存在本地浏览器，零注册零追踪。",
   url: "https://lyra.yaology.com",
   publisher: "Yaology Universe",
   publisherUrl: "https://yaology.com",
@@ -101,6 +105,125 @@ export const SITE_META = {
 } as const;
 
 export const WORKS: readonly WorkEntry[] = [
+  {
+    vol: "VOL.04",
+    year: 2011,
+    slug: "redline-2011",
+    status: "published",
+    badgeLabel: "最新卷",
+    title: "二零一一·红字与春寒",
+    shortTitle: "红字与春寒",
+    englishTitle: "The Red Notice, 2011",
+    subpath: "/redline-2011/",
+    playUrl: "https://lyra.yaology.com/redline-2011/",
+    dossierPath: "/works/redline-2011/",
+    dossierUrl: "https://lyra.yaology.com/works/redline-2011/",
+    markdownPath: "/works/redline-2011.md",
+    markdownUrl: "https://lyra.yaology.com/works/redline-2011.md",
+    coverImage: "/images/covers/redline-2011.webp",
+    coverAlt: "二零一一年三月阴雨中的广州大道中街景水彩纪实插画",
+    ogImage: "https://lyra.yaology.com/images/og/redline-2011.jpg",
+    era: "2011—2026",
+    temporalCoverage: "2011/2026",
+    genreTag: "公共舆论 · 互动纪实",
+    genreSchema: ["Interactive Fiction", "Visual Novel", "Documentary"],
+    accentDark: "#C62828",
+    accentLight: "#A32020",
+    cardSubtitle: "一场失控的善意谎言，与十五年的回旋镖。",
+    coverFocal: "50% 56%",
+    ribbonLabel: "最新上线",
+    ribbonTone: "crimson",
+    epigraph:
+      "一场失控的善意谎言，与十五年的回旋镖。不替任何一方辩护，也不替任何人定罪。",
+    sourceBasis:
+      "取材自 2011—2025 年间广州公共舆论与基层纪实真实事件（全量化名与戏剧化处理）",
+    answerFirstSummary:
+      "《二零一一·红字与春寒（The Red Notice, 2011）》是 Lyra（天琴座）最新上线的免费网页互动纪实视觉小说。作品取材自 2011 年广州一起引起广泛争议的网络求助策划事件及其后十五年的舆论回旋镖，人物、平台与部分场景均作化名与戏剧化处理。全作跨度 2011 至 2026 年，含 6 幕与尾声、8 张正式剧情 CG（画廊另含 4 张定妆锚点）、17 张背景与 7 个时代界面互动，支持手机与桌面免安装阅读。",
+    synopsisParagraphs: [
+      "2011 年三月，岭南回南天阴雨绵绵。在广州务工的母亲林秀兰为了筹集救命医疗费四处碰壁，网上发出的求助帖石沉大海；城中村小版主陆金川（「金川游侠」）提议策划一场街头事件来撬动媒体与善意，而《珠江日报》记者周宁与普通捐款白领陈默也被卷入同一场风暴。",
+      "随着一纸刺眼的论坛红字公告落下，谎言与实效、欺骗与救助同时摊在公众面前。九年之后，改名陆金水的他在桂东南乡野誓言“只拍真实”，却再次遭遇信任的回旋镖；十五年过去，人们依然难以给出简单的是非裁决。本作不替任何一方辩护，也不替任何人定罪。",
+    ],
+    provenanceNotes: [
+      "人物、平台与部分场景均作化名处理：林秀兰、陆金川/陆金水、周宁、陈默、南涯社区、善行会及《珠江日报》等均为作品内化名。",
+      "严格克制处理未成年人隐私：涉及婴儿情节仅以襁褓背影与住院腕带意象呈现，绝不特写病容。",
+      "2020 年乡野章节虚构地名与人物，严禁映射真实受访村民；通关后解锁的《2011–2026 时代档案室》客观交代时间轴与史实改编对照。",
+    ],
+    craftNotes: [
+      "美术选用钢笔线稿肌理与低饱和水彩纪实电影分镜风格，与前两部青春回忆作品彻底区隔，并确立三时代色票演进（2011 阴青灰与朱砂红、2020 湿红土褐、2024—2026 石墨暖灰）。",
+      "配乐选用 4 轨 PeriTune CC BY 4.0 纪实室内乐（Piano_Sad2_Str、Suspense、Piano_Melancholy、Piano_Sad2），与《七年了》曲目零重叠，配合 5 轨 24 秒无缝环境循环与 7 轨 Web Audio 有限包络单次音效。",
+      "内置 7 个轻交互界面：2011 诺基亚热线簿、策划推演草稿纸、热线连拨面板、早间报摊头版、南涯红字公告帖、2020 短视频删稿框与 2025 深夜地铁评论框。",
+    ],
+    metrics: {
+      chaptersCount: 6,
+      cgCount: 8,
+      bgCount: 17,
+      cgNote: "8 张正式剧情 CG（画廊另收 4 张定妆锚点）",
+      endingsSummary: "1 个分歧短结局 + 2 变体真结局",
+      audioSummary:
+        "4 轨 CC BY 4.0 纪实配乐（PeriTune）+ 5 轨 24 秒无缝环境循环 + 7 轨 Web Audio 单次音效",
+      readingTime: "约 25—35 分钟",
+      unlockableSummary: "通关后解锁《2011–2026 时代档案室》",
+    },
+    chapters: [
+      { number: "第一幕", title: "沉海", era: "2011 年 3 月上旬" },
+      { number: "第二幕", title: "棋盘", era: "2011 年 3 月 20—21 日" },
+      { number: "第三幕", title: "春寒一公里", era: "2011 年 3 月 22 日" },
+      { number: "第四幕", title: "红字与五分钟", era: "2011 年 3 月 23—26 日" },
+      { number: "第五幕", title: "改名与回旋镖", era: "2011—2020 年" },
+      { number: "第六幕", title: "怕 / 尾声", era: "2024—2026 年" },
+    ],
+    faqs: [
+      {
+        question: "《二零一一·红字与春寒》是真实事件改编吗？",
+        answer:
+          "作品取材自 2011—2025 年间发生的真实公共舆论事件，但对人物、论坛平台、慈善机构、媒体名称及 2020 年乡野部分均作了化名与戏剧化处理，旨在呈现多重视角下的困境与舆论争议。",
+      },
+      {
+        question: "本作的立场是替策划者辩护还是批判？",
+        answer:
+          "都不是。开篇明确写明“不替任何一方辩护，也不替任何人定罪”。作品并排呈现求助母亲的无助、策划者的私心与自负、纸媒记者的职业刺痛以及普通捐款人的复杂感受。",
+      },
+      {
+        question: "本作包含多少互动内容和结局？",
+        answer:
+          "全作包含 6 幕与尾声、8 张正式剧情 CG、17 张背景以及 7 个时代界面互动组件，设 1 个分歧短结局和 2 个真结局变体；走完尾声后一次性解锁《2011–2026 时代档案室》。",
+      },
+      {
+        question: "移动端竖屏看 16:9 画面会裁切吗？",
+        answer:
+          "不会。手机竖屏采用顶部标题条 + 完整 16:9 无裁切画框 + 下方深色阅读区的三分栏排版，横屏与桌面端自动切换全幅剧场视效。",
+      },
+    ],
+    references: [
+      {
+        label: "PeriTune (CC BY 4.0)",
+        url: "https://peritune.com/",
+        note: "本作 4 轨弦乐与钢琴纪实配乐授权来源",
+      },
+      {
+        label: "Creative Commons BY 4.0",
+        url: "https://creativecommons.org/licenses/by/4.0/",
+        note: "署名许可协议正文",
+      },
+      {
+        label: "InkJS — 开源互动叙事剧本运行时",
+        url: "https://github.com/y-lohse/inkjs",
+        note: "驱动多视角分支与隐藏刻度状态机",
+      },
+    ],
+    datePublished: "2026-12-21",
+    dateModified: "2026-12-21",
+    bookmark: {
+      kind: "redline-2011",
+      keys: [
+        "redline_2011_progress_v1",
+        "redline_2011_auto_v1",
+        "redline_2011_slots_v1",
+      ],
+      totalChapters: 6,
+      totalCgs: 8,
+    },
+  },
   {
     vol: "VOL.01",
     year: 1999,
@@ -124,6 +247,8 @@ export const WORKS: readonly WorkEntry[] = [
     genreSchema: ["Interactive Fiction", "Visual Novel", "Coming-of-Age"],
     accentDark: "#E2A857",
     accentLight: "#9C6418",
+    cardSubtitle: "“白菜，烟花好看吗？”——“好看极了。”",
+    coverFocal: "56% 32%",
     epigraph: "“白菜，烟花好看吗？”——“好看极了。”",
     sourceBasis: "致敬经典网络长文原著《高中最疯狂的事情》",
     answerFirstSummary:
@@ -230,6 +355,8 @@ export const WORKS: readonly WorkEntry[] = [
     genreSchema: ["Interactive Fiction", "Visual Novel", "Literary Adaptation"],
     accentDark: "#D99B52",
     accentLight: "#8E5A1E",
+    cardSubtitle: "从重庆夏末到五月虹桥，一段记了七年的回忆。",
+    coverFocal: "55% 22%",
     epigraph: "从 2004 年重庆夏末到 2008 年五月，一段没能走完却记了七年的回忆。",
     sourceBasis: "忠于 2015 年 5 月百度贴吧·曼联吧「衫玔」原帖（142 段）",
     answerFirstSummary:
@@ -343,6 +470,10 @@ export const WORKS: readonly WorkEntry[] = [
     genreSchema: ["Interactive Fiction", "Puzzle", "Visual Novel"],
     accentDark: "#7CA3C8",
     accentLight: "#3B6285",
+    cardSubtitle: "凌晨四点的一条求助帖，陌生人的十六小时接力。",
+    coverFocal: "52% 38%",
+    ribbonLabel: "编纂中",
+    ribbonTone: "slate",
     epigraph:
       "腊月廿八凌晨四点十二分发出的一条求助帖，与二十点整前素昧平生的十六小时接力。",
     sourceBasis:
@@ -399,127 +530,12 @@ export const WORKS: readonly WorkEntry[] = [
     ],
     references: [
       {
-        label: "Lyra 编纂说明",
+        label: "关于 Lyra",
         url: "https://lyra.yaology.com/about/",
-        note: "了解 Lyra 的编年收录与虚实边界原则",
+        note: "了解 Lyra 的创作原则与虚实边界",
       },
     ],
     dateModified: "2026-12-08",
-  },
-  {
-    vol: "VOL.04",
-    year: 2011,
-    slug: "redline-2011",
-    status: "published",
-    badgeLabel: "最新卷",
-    title: "二零一一·红字与春寒",
-    shortTitle: "红字与春寒",
-    englishTitle: "The Red Notice, 2011",
-    subpath: "/redline-2011/",
-    playUrl: "https://lyra.yaology.com/redline-2011/",
-    dossierPath: "/works/redline-2011/",
-    dossierUrl: "https://lyra.yaology.com/works/redline-2011/",
-    markdownPath: "/works/redline-2011.md",
-    markdownUrl: "https://lyra.yaology.com/works/redline-2011.md",
-    coverImage: "/images/covers/redline-2011.webp",
-    coverAlt: "二零一一年三月阴雨中的广州大道中街景水彩纪实插画",
-    ogImage: "https://lyra.yaology.com/images/og/redline-2011.jpg",
-    era: "2011—2026",
-    temporalCoverage: "2011/2026",
-    genreTag: "公共舆论 · 互动纪实",
-    genreSchema: ["Interactive Fiction", "Visual Novel", "Documentary"],
-    accentDark: "#C62828",
-    accentLight: "#A32020",
-    epigraph:
-      "一场失控的善意谎言，与十五年的回旋镖。不替任何一方辩护，也不替任何人定罪。",
-    sourceBasis:
-      "取材自 2011—2025 年间广州公共舆论与基层纪实真实事件（全量化名与戏剧化处理）",
-    answerFirstSummary:
-      "《二零一一·红字与春寒（The Red Notice, 2011）》是 Lyra（天琴座）最新上线的免费网页互动纪实视觉小说。作品取材自 2011 年广州一起引起广泛争议的网络求助策划事件及其后十五年的舆论回旋镖，人物、平台与部分场景均作化名与戏剧化处理。全作跨度 2011 至 2026 年，含 6 幕与尾声、8 张正式剧情 CG（画廊另含 4 张定妆锚点）、17 张背景与 7 个时代界面互动，支持手机与桌面免安装阅读。",
-    synopsisParagraphs: [
-      "2011 年三月，岭南回南天阴雨绵绵。在广州务工的母亲林秀兰为了筹集救命医疗费四处碰壁，网上发出的求助帖石沉大海；城中村小版主陆金川（「金川游侠」）提议策划一场街头事件来撬动媒体与善意，而《珠江日报》记者周宁与普通捐款白领陈默也被卷入同一场风暴。",
-      "随着一纸刺眼的论坛红字公告落下，谎言与实效、欺骗与救助同时摊在公众面前。九年之后，改名陆金水的他在桂东南乡野誓言“只拍真实”，却再次遭遇信任的回旋镖；十五年过去，人们依然难以给出简单的是非裁决。本作不替任何一方辩护，也不替任何人定罪。",
-    ],
-    provenanceNotes: [
-      "人物、平台与部分场景均作化名处理：林秀兰、陆金川/陆金水、周宁、陈默、南涯社区、善行会及《珠江日报》等均为作品内化名。",
-      "严格克制处理未成年人隐私：涉及婴儿情节仅以襁褓背影与住院腕带意象呈现，绝不特写病容。",
-      "2020 年乡野章节虚构地名与人物，严禁映射真实受访村民；通关后解锁的《2011–2026 时代档案室》客观交代时间轴与史实改编对照。",
-    ],
-    craftNotes: [
-      "美术选用钢笔线稿肌理与低饱和水彩纪实电影分镜风格，与前两部青春回忆作品彻底区隔，并确立三时代色票演进（2011 阴青灰与朱砂红、2020 湿红土褐、2024—2026 石墨暖灰）。",
-      "配乐选用 4 轨 PeriTune CC BY 4.0 纪实室内乐（Piano_Sad2_Str、Suspense、Piano_Melancholy、Piano_Sad2），与《七年了》曲目零重叠，配合 5 轨 24 秒无缝环境循环与 7 轨 Web Audio 有限包络单次音效。",
-      "内置 7 个轻交互界面：2011 诺基亚热线簿、策划推演草稿纸、热线连拨面板、早间报摊头版、南涯红字公告帖、2020 短视频删稿框与 2025 深夜地铁评论框。",
-    ],
-    metrics: {
-      chaptersCount: 6,
-      cgCount: 8,
-      bgCount: 17,
-      cgNote: "8 张正式剧情 CG（画廊另收 4 张定妆锚点）",
-      endingsSummary: "1 个分歧短结局 + 2 变体真结局",
-      audioSummary:
-        "4 轨 CC BY 4.0 纪实配乐（PeriTune）+ 5 轨 24 秒无缝环境循环 + 7 轨 Web Audio 单次音效",
-      readingTime: "约 25—35 分钟",
-      unlockableSummary: "通关后解锁《2011–2026 时代档案室》",
-    },
-    chapters: [
-      { number: "第一幕", title: "沉海", era: "2011 年 3 月上旬" },
-      { number: "第二幕", title: "棋盘", era: "2011 年 3 月 20—21 日" },
-      { number: "第三幕", title: "春寒一公里", era: "2011 年 3 月 22 日" },
-      { number: "第四幕", title: "红字与五分钟", era: "2011 年 3 月 23—26 日" },
-      { number: "第五幕", title: "改名与回旋镖", era: "2011—2020 年" },
-      { number: "第六幕", title: "怕 / 尾声", era: "2024—2026 年" },
-    ],
-    faqs: [
-      {
-        question: "《二零一一·红字与春寒》是真实事件改编吗？",
-        answer:
-          "作品取材自 2011—2025 年间发生的真实公共舆论事件，但对人物、论坛平台、慈善机构、媒体名称及 2020 年乡野部分均作了化名与戏剧化处理，旨在呈现多重视角下的困境与舆论争议。",
-      },
-      {
-        question: "本作的立场是替策划者辩护还是批判？",
-        answer:
-          "都不是。开篇明确写明“不替任何一方辩护，也不替任何人定罪”。作品并排呈现求助母亲的无助、策划者的私心与自负、纸媒记者的职业刺痛以及普通捐款人的复杂感受。",
-      },
-      {
-        question: "本作包含多少互动内容和结局？",
-        answer:
-          "全作包含 6 幕与尾声、8 张正式剧情 CG、17 张背景以及 7 个时代界面互动组件，设 1 个分歧短结局和 2 个真结局变体；走完尾声后一次性解锁《2011–2026 时代档案室》。",
-      },
-      {
-        question: "移动端竖屏看 16:9 画面会裁切吗？",
-        answer:
-          "不会。手机竖屏采用顶部标题条 + 完整 16:9 无裁切画框 + 下方深色阅读区的三分栏排版，横屏与桌面端自动切换全幅剧场视效。",
-      },
-    ],
-    references: [
-      {
-        label: "PeriTune (CC BY 4.0)",
-        url: "https://peritune.com/",
-        note: "本作 4 轨弦乐与钢琴纪实配乐授权来源",
-      },
-      {
-        label: "Creative Commons BY 4.0",
-        url: "https://creativecommons.org/licenses/by/4.0/",
-        note: "署名许可协议正文",
-      },
-      {
-        label: "InkJS — 开源互动叙事剧本运行时",
-        url: "https://github.com/y-lohse/inkjs",
-        note: "驱动多视角分支与隐藏刻度状态机",
-      },
-    ],
-    datePublished: "2026-12-21",
-    dateModified: "2026-12-21",
-    bookmark: {
-      kind: "redline-2011",
-      keys: [
-        "redline_2011_progress_v1",
-        "redline_2011_auto_v1",
-        "redline_2011_slots_v1",
-      ],
-      totalChapters: 6,
-      totalCgs: 8,
-    },
   },
 ];
 
@@ -527,7 +543,7 @@ export const HOME_FAQS: readonly FaqEntry[] = [
   {
     question: "Lyra（天琴座）是什么项目？",
     answer:
-      "Lyra（天琴座）是 Yaology 宇宙轨道 IV「温存与记忆之轨」下的中文互动视觉小说档案馆，聚焦精确到年份的民间网络记忆与公共舆论切片。目前已正式上线 3 部免费免安装网页作品（1999、2008、2011），另有 1 部解谜作品（2009）正在编纂打磨中。",
+      "Lyra（天琴座）是 Yaology 宇宙轨道 IV「温存与记忆之轨」下的独立互动视觉小说作品集，收录取材于真实网络记忆与公共事件的免费免安装网页故事书。目前已正式上线 3 部作品（《二零一一·红字与春寒》《一九九九·六点整的烟花》《七年了，我还是很想你》），另有 1 部解谜作品（《二零零九·二十点整的真相》）正在打磨中。",
   },
   {
     question: "阅读这些互动小说需要下载 App、付费或注册吗？",
@@ -537,17 +553,17 @@ export const HOME_FAQS: readonly FaqEntry[] = [
   {
     question: "阅读进度与相册收集保存在哪里？会不会追踪我？",
     answer:
-      "全部存档、已收集插画与解锁状态均仅保存在你自己的浏览器本地存储（localStorage）中，不上传云端，不收集个人信息。Lyra 主页也仅以纯只读方式显示你在同一域名下的阅读进度书签。",
+      "全部存档、已收集插画与解锁状态均仅保存在你自己的浏览器本地存储（localStorage）中，不上传云端，不收集个人信息。Lyra 页面也仅以纯只读方式显示你在同一域名下的阅读进度书签。",
   },
   {
     question: "这些故事都是真实改编的吗？虚实边界如何划分？",
     answer:
-      "目前收录的四卷均扎根于真实中文互联网文本或公共记忆：1999 致敬《高中最疯狂的事情》、2008 忠于曼联吧「衫玔」原帖、2009 改编自密码吧真实求助帖、2011 取材自广州公共舆论事件并全量化名处理。每部作品档案页与通关后考据栏均明确区分事实来源与戏剧化补白。",
+      "目前收录的四部作品均扎根于真实中文互联网文本或公共记忆：一九九九致敬《高中最疯狂的事情》、二零零八忠于曼联吧「衫玔」原帖、二零零九改编自密码吧真实求助帖、二零一一取材自广州公共舆论事件并全量化名处理。每部作品详情页与通关后考据栏均明确区分事实来源与戏剧化补白。",
   },
   {
-    question: "AI 搜索或开发者如何干净地读取 Lyra 的馆藏信息？",
+    question: "AI 搜索或开发者如何干净地读取 Lyra 的作品信息？",
     answer:
-      "Lyra 提供符合规范的 /llms.txt、/llms-full.txt、/catalog.json、Schema.org JSON-LD 实体图谱与每页纯 Markdown 镜像（/index.md、/works/<slug>.md），并在边缘支持 HTTP Accept: text/markdown 内容协商。",
+      "Lyra 提供符合规范的 /llms.txt、/llms-full.txt、/catalog.json、Schema.org JSON-LD 实体图谱与每页纯 Markdown 镜像（/index.md、/about.md、/works/<slug>.md），并在边缘支持 HTTP Accept: text/markdown 内容协商。",
   },
 ];
 

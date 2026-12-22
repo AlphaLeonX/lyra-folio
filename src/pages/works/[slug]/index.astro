@@ -23,15 +23,14 @@ interface Props {
 
 const { work, prevWork, nextWork } = Astro.props;
 const isDrafting = work.status === "drafting";
-const isLatest = work.badgeLabel === "最新卷";
+const isLatest = work.ribbonLabel === "最新上线";
 const jsonLd = buildWorkJsonLd(work);
 const coverSources = getCoverSources(work.slug);
 
 const specRows: Array<[string, string]> = [
-  ["卷号 / 年份", `${work.vol} · ${work.year}`],
+  ["故事年代", work.era],
   ["题材定位", work.genreTag],
-  ["年代跨度", work.era],
-  ["当前状态", isDrafting ? "编纂打磨中（暂未开放游玩）" : isLatest ? "已上线 · 最新卷" : "已上线"],
+  ["当前状态", isDrafting ? "编纂打磨中（暂未开放游玩）" : isLatest ? "已上线 · 最新上线" : "已上线"],
   ["原型与出处", work.sourceBasis],
   ["分幕篇幅", `${work.metrics.chaptersCount} 幕`],
   [
@@ -51,7 +50,7 @@ const specRows: Array<[string, string]> = [
 ---
 
 <BaseLayout
-  title={`${work.vol} · ${work.title} — ${SITE_META.name}`}
+  title={`${work.title} — ${SITE_META.name}`}
   description={work.answerFirstSummary}
   canonicalPath={work.dossierPath}
   ogImage={work.ogImage}
@@ -60,254 +59,214 @@ const specRows: Array<[string, string]> = [
   initialAccentDark={work.accentDark}
   initialAccentLight={work.accentLight}
   activeNav="works"
+  pageKind="work"
 >
-  <article
-    class="container-reading"
-    data-dossier-accent-dark={work.accentDark}
-    data-dossier-accent-light={work.accentLight}
-  >
-    <nav class="breadcrumb" aria-label="面包屑导航">
-      <a href="/">{SITE_META.name}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{work.vol} · {work.title}</span>
-    </nav>
+  <div class="work-fixed-banner" aria-hidden="true">
+    <picture class="work-banner-media">
+      <source type="image/avif" srcset={coverSources.avifSrcset} sizes="100vw" />
+      <source type="image/webp" srcset={coverSources.webpSrcset} sizes="100vw" />
+      <img
+        class={`work-banner-img${isDrafting ? " is-drafting" : ""}`}
+        style={`--focal: ${work.coverFocal};`}
+        src={coverSources.fallback}
+        alt=""
+        width="1600"
+        height="900"
+        fetchpriority="high"
+        decoding="sync"
+      />
+    </picture>
+    <div class="work-banner-vignette"></div>
+  </div>
 
-    <header class="dossier-hero">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;">
-        <span class="eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span>{work.vol} · {work.year} · {work.genreTag}</span>
+  <div class="work-hero-stage">
+    <div class="work-hero-inner">
+      {work.ribbonLabel && (
+        <span class={`work-hero-badge${work.ribbonTone === "slate" ? " is-slate" : ""}`}>
+          {work.ribbonLabel}
         </span>
-        {isLatest && <span class="status-badge is-latest">最新卷</span>}
-        {isDrafting && <span class="status-badge is-drafting">编纂中</span>}
-      </div>
+      )}
+      <h1 class="work-hero-title">{work.title}</h1>
+      <p class="work-hero-en">{work.englishTitle}</p>
+    </div>
+  </div>
 
-      <h1 class="dossier-title">{work.title}</h1>
-      <p class="dossier-en">{work.englishTitle}</p>
+  <div class="work-sheet">
+    <article
+      class="container-reading"
+      data-dossier-accent-dark={work.accentDark}
+      data-dossier-accent-light={work.accentLight}
+    >
+      <div class="work-lead-actions">
+        <div class="bookmark-banner" data-bookmark-banner={work.slug}>
+          <span data-bookmark-text></span>
+          {work.playUrl && (
+            <a href={work.subpath ?? work.playUrl} class="dossier-ref-link inline-touch-link">
+              继续阅读 →<span class="sr-only">：{work.title}</span>
+            </a>
+          )}
+        </div>
 
-      <div class="bezel-outer">
-        {work.playUrl ? (
-          <a
-            class="bezel-inner bezel-link"
-            href={work.subpath ?? work.playUrl}
-            aria-label={`立即在线阅读：${work.title}`}
-          >
-            <picture>
-              <source
-                type="image/avif"
-                srcset={coverSources.avifSrcset}
-                sizes="(max-width: 820px) calc(100vw - 2rem), 780px"
-              />
-              <source
-                type="image/webp"
-                srcset={coverSources.webpSrcset}
-                sizes="(max-width: 820px) calc(100vw - 2rem), 780px"
-              />
-              <img
-                src={coverSources.fallback}
-                alt={work.coverAlt}
-                width="1600"
-                height="900"
-                fetchpriority="high"
-                decoding="sync"
-              />
-            </picture>
-          </a>
-        ) : (
-          <div class="bezel-inner is-drafting">
-            <picture>
-              <source
-                type="image/avif"
-                srcset={coverSources.avifSrcset}
-                sizes="(max-width: 820px) calc(100vw - 2rem), 780px"
-              />
-              <source
-                type="image/webp"
-                srcset={coverSources.webpSrcset}
-                sizes="(max-width: 820px) calc(100vw - 2rem), 780px"
-              />
-              <img
-                src={coverSources.fallback}
-                alt={work.coverAlt}
-                width="1600"
-                height="900"
-                fetchpriority="high"
-                decoding="sync"
-              />
-            </picture>
-            <span class="drafting-stamp">编纂中 · IN PREPARATION</span>
-          </div>
-        )}
-      </div>
-
-      <div class="bookmark-banner" data-bookmark-banner={work.slug}>
-        <span data-bookmark-text></span>
-        {work.playUrl && (
-          <a href={work.subpath ?? work.playUrl} class="dossier-ref-link inline-touch-link">
-            继续阅读 →<span class="sr-only">：{work.title}</span>
-          </a>
-        )}
-      </div>
-
-      <div class="plate-actions">
-        {work.playUrl ? (
-          <a class="btn-primary" href={work.subpath ?? work.playUrl}>
-            <span>
-              立即在线阅读<span class="sr-only">：{work.title}</span>
+        <div class="plate-actions">
+          {work.playUrl ? (
+            <a class="btn-primary" href={work.subpath ?? work.playUrl}>
+              <span>
+                开始在线阅读<span class="sr-only">：{work.title}</span>
+              </span>
+              <span class="btn-icon-ring" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </span>
+            </a>
+          ) : (
+            <span class="btn-secondary" aria-disabled="true">
+              编纂打磨中 · 暂未开放
             </span>
-            <span class="btn-icon-ring" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17 17 7M8 7h9v9" />
-              </svg>
-            </span>
-          </a>
-        ) : (
-          <span class="btn-secondary" aria-disabled="true">
-            当前状态：编纂打磨中
-          </span>
-        )}
-        <a class="btn-secondary" href={work.markdownPath}>
-          <span>Markdown 档案<span class="sr-only">：{work.title}</span></span>
-        </a>
-        <a class="btn-secondary" href="/">
-          <span>返回馆藏目录</span>
-        </a>
+          )}
+        </div>
+
+        <p class="answer-first-box">{work.answerFirstSummary}</p>
       </div>
 
-      <p class="answer-first-box">{work.answerFirstSummary}</p>
-    </header>
-
-    <section class="prose-block" aria-labelledby="specs-heading">
-      <h2 id="specs-heading">作品档案规格</h2>
-      <div tabindex="0" role="region" aria-labelledby="work-spec-caption" class="table-wrapper">
-        <table class="data-table">
-          <caption id="work-spec-caption">
-            {work.vol} · {work.title} 核心规格参数（更新于 {work.dateModified}）
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">项目</th>
-              <th scope="col">说明</th>
-            </tr>
-          </thead>
-          <tbody>
-            {specRows.map(([key, value]) => (
+      <section class="prose-block" aria-labelledby="specs-heading">
+        <h2 id="specs-heading">作品档案规格</h2>
+        <div tabindex="0" role="region" aria-labelledby="work-spec-caption" class="table-wrapper">
+          <table class="data-table">
+            <caption id="work-spec-caption">
+              {work.title} 核心规格参数（更新于 {work.dateModified}）
+            </caption>
+            <thead>
               <tr>
-                <th scope="row">{key}</th>
-                <td>{value}</td>
+                <th scope="col">项目</th>
+                <th scope="col">说明</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+            </thead>
+            <tbody>
+              {specRows.map(([key, value]) => (
+                <tr>
+                  <th scope="row">{key}</th>
+                  <td>{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <section class="prose-block" aria-labelledby="synopsis-heading">
-      <h2 id="synopsis-heading">无剧透内容梗概</h2>
-      <p class="plate-epigraph">{work.epigraph}</p>
-      {work.synopsisParagraphs.map((para) => <p>{para}</p>)}
-    </section>
+      <section class="prose-block" aria-labelledby="synopsis-heading">
+        <h2 id="synopsis-heading">无剧透内容梗概</h2>
+        <p class="plate-epigraph">{work.epigraph}</p>
+        {work.synopsisParagraphs.map((para) => <p>{para}</p>)}
+      </section>
 
-    <section class="prose-block" aria-labelledby="chapters-heading">
-      <h2 id="chapters-heading">分幕索引（无剧透）</h2>
-      <ol class="chapter-index-list">
-        {work.chapters.map((ch) => (
-          <li>
-            <span class="chapter-index-title">{ch.number} · {ch.title}</span>
-            <span class="chapter-index-era">{ch.era}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section class="prose-block" aria-labelledby="provenance-heading">
-      <h2 id="provenance-heading">原型出处与虚实边界</h2>
-      <ul>
-        {work.provenanceNotes.map((note) => <li>{note}</li>)}
-      </ul>
-    </section>
-
-    <section class="prose-block" aria-labelledby="craft-heading">
-      <h2 id="craft-heading">制作与体验特色</h2>
-      <ul>
-        {work.craftNotes.map((note) => <li>{note}</li>)}
-      </ul>
-    </section>
-
-    <section class="prose-block" aria-labelledby="work-faq-heading">
-      <h2 id="work-faq-heading">常见问题</h2>
-      <div class="faq-list">
-        {work.faqs.map((item, idx) => (
-          <details class="faq-item" open={idx === 0}>
-            <summary>
-              <span>{item.question}</span>
-              <span class="faq-plus" aria-hidden="true">+</span>
-            </summary>
-            <p class="faq-answer">{item.answer}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-
-    {work.references.length > 0 && (
-      <section class="prose-block" aria-labelledby="refs-heading">
-        <h2 id="refs-heading">相关参考与署名</h2>
-        <ul class="ref-list">
-          {work.references.map((ref) => (
+      <section class="prose-block" aria-labelledby="chapters-heading">
+        <h2 id="chapters-heading">分幕索引（无剧透）</h2>
+        <ol class="chapter-index-list">
+          {work.chapters.map((ch) => (
             <li>
-              <a class="dossier-ref-link" href={ref.url} target="_blank" rel="noopener noreferrer">
-                {ref.label}
-              </a>
-              {" — "}
-              {ref.note}
+              <span class="chapter-index-title">{ch.number} · {ch.title}</span>
+              <span class="chapter-index-era">{ch.era}</span>
             </li>
           ))}
+        </ol>
+      </section>
+
+      <section class="prose-block" aria-labelledby="provenance-heading">
+        <h2 id="provenance-heading">原型出处与虚实边界</h2>
+        <ul>
+          {work.provenanceNotes.map((note) => <li>{note}</li>)}
         </ul>
       </section>
-    )}
 
-    <nav class="sibling-nav" aria-label="相邻卷目导航">
-      {prevWork ? (
-        <a class="sibling-card" href={prevWork.dossierPath}>
-          <span class="sibling-label">← 上一卷 · {prevWork.vol}</span>
-          <span class="sibling-title">{prevWork.title}</span>
-        </a>
-      ) : (
-        <a class="sibling-card" href="/">
-          <span class="sibling-label">← 返回馆藏总览</span>
-          <span class="sibling-title">{SITE_META.name}</span>
-        </a>
+      <section class="prose-block" aria-labelledby="craft-heading">
+        <h2 id="craft-heading">制作与体验特色</h2>
+        <ul>
+          {work.craftNotes.map((note) => <li>{note}</li>)}
+        </ul>
+      </section>
+
+      <section class="prose-block" aria-labelledby="work-faq-heading">
+        <h2 id="work-faq-heading">常见问题</h2>
+        <div class="faq-list">
+          {work.faqs.map((item, idx) => (
+            <details class="faq-item" open={idx === 0}>
+              <summary>
+                <span>{item.question}</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {work.references.length > 0 && (
+        <section class="prose-block" aria-labelledby="refs-heading">
+          <h2 id="refs-heading">相关参考与署名</h2>
+          <ul class="ref-list">
+            {work.references.map((ref) => (
+              <li>
+                <a class="dossier-ref-link" href={ref.url} target="_blank" rel="noopener noreferrer">
+                  {ref.label}
+                </a>
+                <span>— {ref.note}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      {nextWork ? (
-        <a class="sibling-card" href={nextWork.dossierPath}>
-          <span class="sibling-label">下一卷 · {nextWork.vol} →</span>
-          <span class="sibling-title">{nextWork.title}</span>
+      <p style="margin: 1.5rem 0 0;">
+        <a class="dossier-ref-link standalone-link" href={work.markdownPath}>
+          查看本页纯 Markdown 镜像 →<span class="sr-only">：{work.title}</span>
         </a>
-      ) : (
-        <a class="sibling-card" href="/about/">
-          <span class="sibling-label">编纂与开放协议 →</span>
-          <span class="sibling-title">编纂说明</span>
-        </a>
-      )}
-    </nav>
-  </article>
+      </p>
+
+      <nav class="sibling-nav" aria-label="相邻作品导航">
+        {prevWork ? (
+          <a class="sibling-card" href={prevWork.dossierPath}>
+            <span class="sibling-label">← 上一部</span>
+            <span class="sibling-title">{prevWork.title}</span>
+          </a>
+        ) : (
+          <a class="sibling-card" href="/">
+            <span class="sibling-label">← 返回作品集</span>
+            <span class="sibling-title">{SITE_META.name}</span>
+          </a>
+        )}
+
+        {nextWork ? (
+          <a class="sibling-card" href={nextWork.dossierPath}>
+            <span class="sibling-label">下一部 →</span>
+            <span class="sibling-title">{nextWork.title}</span>
+          </a>
+        ) : (
+          <a class="sibling-card" href="/about/">
+            <span class="sibling-label">创作原则与开放索引 →</span>
+            <span class="sibling-title">关于 Lyra</span>
+          </a>
+        )}
+      </nav>
+    </article>
+  </div>
 
   <script>
     const article = document.querySelector<HTMLElement>("[data-dossier-accent-dark]");
     function syncDossierAccent() {
       if (!article) return;
-      const isLight = document.documentElement.dataset.theme === "light";
-      const accent = isLight
-        ? article.dataset.dossierAccentLight || "#9C6418"
-        : article.dataset.dossierAccentDark || "#E2A857";
-      document.documentElement.style.setProperty("--active-accent", accent);
-      document.documentElement.style.setProperty(
-        "--active-glow",
-        isLight
-          ? `color-mix(in srgb, ${accent} 6%, transparent)`
-          : `color-mix(in srgb, ${accent} 10%, transparent)`
-      );
+      const isDark = document.documentElement.dataset.theme === "dark";
+      const accent = isDark
+        ? article.dataset.dossierAccentDark || "#e07a6d"
+        : article.dataset.dossierAccentLight || "#972f26";
+      document.documentElement.style.setProperty("--work-accent", accent);
     }
     syncDossierAccent();
     window.addEventListener("lyra:theme-change", syncDossierAccent);

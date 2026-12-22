@@ -13,6 +13,7 @@ interface Props {
   initialAccentDark?: string;
   initialAccentLight?: string;
   activeNav?: "home" | "about" | "works";
+  pageKind?: "home" | "work" | "about" | "error";
 }
 
 const {
@@ -23,39 +24,62 @@ const {
   markdownAlternate,
   jsonLd,
   initialAccentDark = "#E2A857",
-  initialAccentLight = "#9C6418",
+  initialAccentLight = "#972f26",
   activeNav = "home",
+  pageKind = "about",
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, SITE_META.url).toString();
-const fullOgImage = ogImage.startsWith("http") ? ogImage : new URL(ogImage, SITE_META.url).toString();
+const fullOgImage = ogImage.startsWith("http")
+  ? ogImage
+  : new URL(ogImage, SITE_META.url).toString();
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
+const isHome = pageKind === "home";
 ---
 
 <!doctype html>
 <html
   lang="zh-CN"
+  data-page={pageKind}
+  data-theme={isHome ? "dark" : "light"}
   style={`--initial-accent-dark: ${initialAccentDark}; --initial-accent-light: ${initialAccentLight};`}
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0c0d0e" />
-    <script is:inline>
+    <meta name="color-scheme" content={isHome ? "dark" : "light"} />
+    <meta name="theme-color" content={isHome ? "#08080a" : "#f4f2ed"} />
+    <script is:inline define:vars={{ pageKind }}>
       (function () {
-        var scheme = "dark";
-        try {
-          var saved = localStorage.getItem("lyra_folio_scheme_v1");
-          if (saved === "light" || saved === "dark") {
-            scheme = saved;
+        var root = document.documentElement;
+        root.dataset.page = pageKind;
+        var scheme = "light";
+        if (pageKind === "home") {
+          scheme = "dark";
+          if (
+            !window.matchMedia ||
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            root.classList.add("js-flip-ready");
           }
-        } catch (e) {}
+        } else {
+          try {
+            var saved = localStorage.getItem("lyra_folio_inner_scheme_v1");
+            if (saved === "dark" || saved === "light") {
+              scheme = saved;
+            }
+          } catch (e) {}
+        }
+        root.dataset.theme = scheme;
         var meta = document.querySelector('meta[name="color-scheme"]');
         if (meta) meta.setAttribute("content", scheme);
         var themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute("content", scheme === "light" ? "#fbfbfa" : "#0c0d0e");
-        document.documentElement.dataset.theme = scheme;
+        if (themeMeta) {
+          themeMeta.setAttribute(
+            "content",
+            pageKind === "home" ? "#08080a" : scheme === "dark" ? "#0e1012" : "#f4f2ed"
+          );
+        }
       })();
     </script>
 
@@ -69,7 +93,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
     <link rel="canonical" href={canonicalUrl} />
     <link
       rel="preload"
-      href="/fonts/lyra-serif-bold.woff2"
+      href="/fonts/lyra-serif-regular.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -104,116 +128,105 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
     {jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
     <slot name="head" />
   </head>
-  <body data-active-nav={activeNav}>
+  <body data-page={pageKind} data-active-nav={activeNav}>
     <a class="skip-link" href="#main-content">跳至正文</a>
-    <div class="chronicle-top-rule" aria-hidden="true"></div>
-    <div class="ambient-field" aria-hidden="true"></div>
-    <div class="grain-overlay" aria-hidden="true"></div>
 
-    <div class="page-shell">
-      <div class="container-wide">
-        <header class="site-header">
-          <a class="brand-mark" href="/" aria-label="返回 Lyra 天琴座首页">
-            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <rect x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.6" />
-              <path d="M22 17 L30 23 L27 42 L39 46 L42 27 L30 23" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.8" stroke-linejoin="round" />
-              <circle cx="22" cy="17" r="3.4" fill="currentColor" />
-              <circle cx="30" cy="23" r="1.9" fill="currentColor" />
-              <circle cx="42" cy="27" r="1.9" fill="currentColor" fill-opacity="0.8" />
-              <circle cx="27" cy="42" r="2.1" fill="currentColor" />
-              <circle cx="39" cy="46" r="2.2" fill="currentColor" fill-opacity="0.85" />
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="nav-back-btn" href="/" aria-label="返回 Lyra 作品集">
+          <span class="nav-back-ring" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 18l-6-6 6-6" />
             </svg>
-            <span class="brand-text">
-              <span class="brand-name">LYRA ARCHIVE</span>
-              <span class="brand-sub">1999—2026 · 03 VOLUMES PUBLISHED</span>
-            </span>
-          </a>
+          </span>
+        </a>
 
-          <nav class="header-nav" aria-label="主导航">
-            <a
-              class="nav-link-catalog"
-              href="/#catalog"
-              aria-current={activeNav === "home" ? "page" : undefined}
-            >
-              <span class="nav-label-full">馆藏目录</span>
-              <span class="nav-label-compact">目录</span>
-            </a>
-            <a
-              class="nav-link-about"
-              href="/about/"
-              aria-current={activeNav === "about" ? "page" : undefined}
-            >
-              <span class="nav-label-full">编纂说明</span>
-              <span class="nav-label-compact">说明</span>
-            </a>
-            <a class="nav-link-llms" href="/llms.txt">llms.txt</a>
-            <button
-              type="button"
-              class="theme-toggle"
-              id="theme-toggle-btn"
-            >
-              <span class="when-dark">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4"></circle>
-                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
-                </svg>
-                <span>宣纸</span>
-                <span class="sr-only">切换至暖宣纸浅色主题</span>
-              </span>
+        <a class="nav-brand" href="/" aria-label="Lyra 天琴座首页">
+          <span>LYRA</span>
+        </a>
+
+        <nav class="header-nav" aria-label="主导航">
+          <a href="/about/" aria-current={activeNav === "about" ? "page" : undefined}>关于</a>
+          {!isHome && (
+            <button type="button" class="theme-toggle" id="theme-toggle-btn">
               <span class="when-light">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                 </svg>
-                <span>墨底</span>
-                <span class="sr-only">切换回深墨暗色主题</span>
+                <span class="sr-only">切换至深色阅读模式</span>
+              </span>
+              <span class="when-dark">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+                </svg>
+                <span class="sr-only">切换回浅色纸面模式</span>
               </span>
             </button>
-          </nav>
-        </header>
-
-        <main id="main-content">
-          <slot />
-        </main>
-
-        <footer class="site-footer">
-          <div>
-            <span>{SITE_META.publisher} · {SITE_META.orbit}</span>
-          </div>
-          <div class="footer-links" aria-label="索引与档案链接">
-            <a href="/about/">编纂说明</a>
-            <a href="/llms.txt">llms.txt</a>
-            <a href="/llms-full.txt">llms-full.txt</a>
-            <a href="/catalog.json">catalog.json</a>
-            <a href="/sitemap.xml">sitemap.xml</a>
-          </div>
-        </footer>
+          )}
+        </nav>
       </div>
-    </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>{SITE_META.publisher} · {SITE_META.name}</span>
+      </div>
+    </footer>
 
     <script>
       import { hydrateReadOnlyBookmarks } from "../scripts/bookmarks";
 
-      const SCHEME_KEY = "lyra_folio_scheme_v1";
+      const INNER_SCHEME_KEY = "lyra_folio_inner_scheme_v1";
 
-      function applyScheme(next: "dark" | "light") {
+      function applyInnerScheme(next: "dark" | "light") {
         const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
         if (meta) meta.setAttribute("content", next);
         document.documentElement.dataset.theme = next;
         const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute("content", next === "light" ? "#fbfbfa" : "#0c0d0e");
+        if (themeMeta) {
+          themeMeta.setAttribute("content", next === "dark" ? "#0e1012" : "#f4f2ed");
+        }
       }
 
       const toggleBtn = document.getElementById("theme-toggle-btn");
       if (toggleBtn) {
         toggleBtn.addEventListener("click", () => {
-          const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-          const next = current === "light" ? "dark" : "light";
-          applyScheme(next);
+          const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          const next = current === "dark" ? "light" : "dark";
+          applyInnerScheme(next);
           try {
-            if (next === "dark") {
-              localStorage.removeItem(SCHEME_KEY);
+            if (next === "light") {
+              localStorage.removeItem(INNER_SCHEME_KEY);
             } else {
-              localStorage.setItem(SCHEME_KEY, "light");
+              localStorage.setItem(INNER_SCHEME_KEY, "dark");
             }
           } catch {
             // ignore restricted storage contexts
@@ -223,9 +236,10 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
       }
 
       window.addEventListener("storage", (e) => {
-        if (e.key === SCHEME_KEY) {
-          const next = e.newValue === "light" ? "light" : "dark";
-          applyScheme(next);
+        if (document.documentElement.dataset.page === "home") return;
+        if (e.key === INNER_SCHEME_KEY) {
+          const next = e.newValue === "dark" ? "dark" : "light";
+          applyInnerScheme(next);
           window.dispatchEvent(new CustomEvent("lyra:theme-change", { detail: next }));
         }
       });

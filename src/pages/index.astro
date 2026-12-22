@@ -1,11 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { HOME_FAQS, SITE_META, WORKS } from "../data/catalog";
+import { SITE_META, WORKS } from "../data/catalog";
 import { getCoverSources } from "../lib/media";
 import { buildHomeJsonLd } from "../lib/schema";
 
 const jsonLd = buildHomeJsonLd();
-const initialSlug = "fireworks-1999";
 ---
 
 <BaseLayout
@@ -15,361 +14,126 @@ const initialSlug = "fireworks-1999";
   markdownAlternate="/index.md"
   jsonLd={jsonLd}
   activeNav="home"
+  pageKind="home"
 >
-  <section class="hero-masthead" aria-labelledby="hero-heading">
-    <div class="eyebrow">
-      <span class="eyebrow-dot" aria-hidden="true"></span>
-      <span>YAOLOGY · 轨道 IV 温存与记忆之轨 · <span class="nowrap">{SITE_META.eraSpan}</span></span>
-    </div>
-    <h1 id="hero-heading" class="hero-title">
-      中文互联网年代切片与<br />互动视觉小说档案馆
-    </h1>
-    <p class="hero-lead">
-      以精确到年份的民间记忆与公共舆论为卷目：<strong>3 部免费免安装网页故事书</strong>已上线（1999、2008、2011），另有 2009 解谜卷编纂中。打开浏览器即读，进度仅存本地。
-    </p>
-  </section>
+  <h1 class="sr-only">{SITE_META.name} — {SITE_META.tagline}</h1>
 
-  <nav class="year-strip" aria-label="卷目年份快速跳转">
-    {WORKS.map((work) => {
-      const isDrafting = work.status === "drafting";
-      const isLatest = work.badgeLabel === "最新卷";
+  <section class="story-stack" aria-label="Lyra 互动视觉小说作品集">
+    {WORKS.map((work, index) => {
+      const coverSources = getCoverSources(work.slug);
       return (
-        <a
-          class="year-strip-link"
-          href={`#vol-${work.slug}`}
-          style={`--strip-dark: ${work.accentDark}; --strip-light: ${work.accentLight};`}
-        >
-          <span class="year-strip-dot" data-bookmark-dot={work.slug} aria-hidden="true"></span>
-          <span>{work.year}</span>
-          {isLatest && <span class="year-strip-tag is-latest">最新</span>}
-          {isDrafting && <span class="year-strip-tag is-drafting">编纂中</span>}
-          <span class="sr-only">：{work.title}</span>
-        </a>
+        <article class="story-card-stage">
+          <div class="story-card" data-flip-card data-card-index={index}>
+            <a
+              class="story-card-link"
+              href={work.dossierPath}
+              aria-label={`${work.title} — ${work.cardSubtitle}`}
+            >
+              <picture class="story-card-media">
+                <source type="image/avif" srcset={coverSources.avifSrcset} sizes="100vw" />
+                <source type="image/webp" srcset={coverSources.webpSrcset} sizes="100vw" />
+                <img
+                  class="story-card-img"
+                  style={`--focal: ${work.coverFocal};`}
+                  src={coverSources.fallback}
+                  alt={work.coverAlt}
+                  width="1600"
+                  height="900"
+                  decoding={index < 2 ? "sync" : "async"}
+                  fetchpriority={index === 0 ? "high" : undefined}
+                  loading={index < 2 ? undefined : "lazy"}
+                />
+              </picture>
+
+              <div class="story-card-vignette" aria-hidden="true"></div>
+
+              {work.ribbonLabel && (
+                <span class={`corner-ribbon is-${work.ribbonTone ?? "crimson"}`}>
+                  {work.ribbonLabel}
+                </span>
+              )}
+
+              <div class="story-card-titles">
+                <h2 class="story-card-title">{work.title}</h2>
+                <p class="story-card-subtitle">{work.cardSubtitle}</p>
+                <span class="story-card-bookmark" data-bookmark-slug={work.slug}></span>
+              </div>
+            </a>
+          </div>
+        </article>
       );
     })}
-  </nav>
-
-  <section id="catalog" class="chronicle-section" aria-label="编年卷宗目录">
-    <div class="chronicle-grid" id="chronicle-grid" data-active-slug={initialSlug}>
-      {WORKS.map((work, index) => {
-        const isInitial = work.slug === initialSlug;
-        const isDrafting = work.status === "drafting";
-        const isLatest = work.badgeLabel === "最新卷";
-        const cgLabel = work.metrics.cgNote ?? `${work.metrics.cgCount} 张 CG`;
-        const coverSources = getCoverSources(work.slug);
-        const plateHref = work.subpath ?? work.dossierPath;
-
-        return (
-          <article
-            id={`vol-${work.slug}`}
-            class="volume-entry"
-            data-volume-entry={work.slug}
-            data-active={isInitial ? "true" : "false"}
-            data-accent-dark={work.accentDark}
-            data-accent-light={work.accentLight}
-            style={`--row-idx: ${index + 1}; --entry-dark: ${work.accentDark}; --entry-light: ${work.accentLight};`}
-          >
-            <div class="volume-row" data-select-volume={work.slug}>
-              <div class="volume-row-top">
-                <span class="volume-code-group">
-                  <span class="volume-vol">{work.vol}</span>
-                  <span class="volume-year">{work.year}</span>
-                </span>
-                <span style="display:inline-flex;align-items:center;gap:0.45rem;">
-                  {isLatest && <span class="status-badge is-latest">最新卷</span>}
-                  {isDrafting && <span class="status-badge is-drafting">编纂中</span>}
-                  <button
-                    type="button"
-                    class="volume-select-btn"
-                    data-select-trigger={work.slug}
-                    aria-pressed={isInitial ? "true" : "false"}
-                    aria-label={`预览 ${work.vol} ${work.title}`}
-                  >
-                    样张
-                  </button>
-                </span>
-              </div>
-
-              <div class="volume-title-line">
-                <a class="volume-title-link" href={work.dossierPath}>
-                  {work.title}
-                </a>
-              </div>
-
-              <div class="volume-row-bottom">
-                <span>{work.genreTag}</span>
-                <span>{work.metrics.readingTime}</span>
-                <span class="bookmark-pill" data-bookmark-slug={work.slug}></span>
-              </div>
-            </div>
-
-            <div
-              class="volume-plate"
-              data-plate-for={work.slug}
-              aria-labelledby={`plate-heading-${work.slug}`}
-            >
-              <div class="bezel-outer">
-                <a
-                  class={`bezel-inner bezel-link${isDrafting ? " is-drafting" : ""}`}
-                  href={plateHref}
-                  aria-label={isDrafting ? `查阅编纂档案：${work.title}` : `翻开此卷：${work.title}`}
-                >
-                  <picture>
-                    <source
-                      type="image/avif"
-                      srcset={coverSources.avifSrcset}
-                      sizes="(max-width: 719px) calc(100vw - 2rem), (max-width: 959px) 44vw, min(680px, 52vw)"
-                    />
-                    <source
-                      type="image/webp"
-                      srcset={coverSources.webpSrcset}
-                      sizes="(max-width: 719px) calc(100vw - 2rem), (max-width: 959px) 44vw, min(680px, 52vw)"
-                    />
-                    <img
-                      src={coverSources.fallback}
-                      alt={work.coverAlt}
-                      width="1600"
-                      height="900"
-                      decoding={isInitial ? "sync" : "async"}
-                      fetchpriority={isInitial ? "high" : undefined}
-                      loading={isInitial ? undefined : "lazy"}
-                      data-cover-img={work.slug}
-                    />
-                  </picture>
-                  {isDrafting && (
-                    <span class="drafting-stamp">编纂中 · IN PREPARATION</span>
-                  )}
-                </a>
-              </div>
-
-              <div class="plate-body">
-                <div class="plate-meta-row">
-                  <span id={`plate-heading-${work.slug}`}>{work.vol} · {work.englishTitle}</span>
-                  <span>{work.metrics.chaptersCount} 幕 · {cgLabel}</span>
-                </div>
-
-                <p class="plate-epigraph">{work.epigraph}</p>
-                <p class="plate-source">{work.sourceBasis}</p>
-
-                <div class="plate-actions">
-                  {work.playUrl ? (
-                    <a class="btn-primary" href={work.subpath ?? work.playUrl}>
-                      <span>
-                        翻开此卷<span class="sr-only">：{work.title}</span>
-                      </span>
-                      <span class="btn-icon-ring" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M7 17 17 7M8 7h9v9" />
-                        </svg>
-                      </span>
-                    </a>
-                  ) : (
-                    <a class="btn-primary" href={work.dossierPath}>
-                      <span>
-                        查阅编纂档案<span class="sr-only">：{work.title}</span>
-                      </span>
-                      <span class="btn-icon-ring" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M5 12h14m-6-6 6 6-6 6" />
-                        </svg>
-                      </span>
-                    </a>
-                  )}
-
-                  <a class="btn-secondary" href={work.dossierPath}>
-                    <span>
-                      {isDrafting ? "查看进展说明" : "作品卷宗"}
-                      <span class="sr-only">：{work.title}</span>
-                    </span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-        );
-      })}
-    </div>
-  </section>
-
-  <section class="editorial-section" aria-labelledby="comparison-heading">
-    <div class="section-header">
-      <span class="section-kicker">ARCHIVE LEDGER · 馆藏总览</span>
-      <h2 id="comparison-heading" class="section-title">四卷编年对照表</h2>
-      <p class="section-note">
-        所有已上线卷目均免费免安装，可在手机、微信及桌面浏览器直接打开；完整无剧透考据见各卷独立档案页。
-      </p>
-    </div>
-
-    <div
-      tabindex="0"
-      role="region"
-      aria-labelledby="catalog-table-caption"
-      class="table-wrapper"
-    >
-      <table class="data-table is-catalog">
-        <caption id="catalog-table-caption">
-          Lyra 天琴座馆藏作品规格对照（更新于 {SITE_META.lastUpdated}）
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">卷目与年份</th>
-            <th scope="col">题材与年代</th>
-            <th scope="col">原型出处</th>
-            <th scope="col">篇幅与插画</th>
-            <th scope="col">配乐声景</th>
-            <th scope="col">结局机制</th>
-            <th scope="col">入口</th>
-          </tr>
-        </thead>
-        <tbody>
-          {WORKS.map((work) => {
-            const cgLabel = work.metrics.cgNote ?? `${work.metrics.cgCount} 张 CG`;
-            return (
-              <tr>
-                <th scope="row">
-                  <a href={work.dossierPath}>{work.vol} · {work.title}</a>
-                </th>
-                <td data-label="题材与年代">{work.genreTag}（{work.era}）</td>
-                <td data-label="原型出处">{work.sourceBasis}</td>
-                <td data-label="篇幅与插画">{work.metrics.chaptersCount} 幕 / {cgLabel}</td>
-                <td data-label="配乐声景">{work.metrics.audioSummary}</td>
-                <td data-label="结局机制">{work.metrics.endingsSummary}</td>
-                <td data-label="入口" class="cell-link-plain">
-                  {work.playUrl ? (
-                    <a href={work.subpath ?? work.playUrl}>
-                      在线阅读<span class="sr-only">：{work.title}</span>
-                    </a>
-                  ) : (
-                    <span>编纂中</span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="editorial-section" aria-labelledby="faq-heading">
-    <div class="section-header">
-      <span class="section-kicker">READER NOTES · 常见问答</span>
-      <h2 id="faq-heading" class="section-title">关于 Lyra 档案馆</h2>
-    </div>
-
-    <div class="faq-list">
-      {HOME_FAQS.map((item, idx) => (
-        <details class="faq-item" open={idx === 0}>
-          <summary>
-            <span>{item.question}</span>
-            <span class="faq-plus" aria-hidden="true">+</span>
-          </summary>
-          <p class="faq-answer">{item.answer}</p>
-        </details>
-      ))}
-    </div>
   </section>
 
   <script>
-    const grid = document.getElementById("chronicle-grid");
-    if (grid) {
-      const entries = Array.from(grid.querySelectorAll<HTMLElement>("[data-volume-entry]"));
-      const triggers = Array.from(grid.querySelectorAll<HTMLButtonElement>("[data-select-trigger]"));
-      const desktopMq = window.matchMedia("(min-width: 960px)");
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-flip-card]"));
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      function syncAmbient(entry: HTMLElement) {
-        const isLight = document.documentElement.dataset.theme === "light";
-        const accent = isLight
-          ? entry.dataset.accentLight || "#9C6418"
-          : entry.dataset.accentDark || "#E2A857";
-        document.documentElement.style.setProperty("--active-accent", accent);
-        document.documentElement.style.setProperty(
-          "--active-glow",
-          isLight
-            ? `color-mix(in srgb, ${accent} 6%, transparent)`
-            : `color-mix(in srgb, ${accent} 10%, transparent)`
+    function flipCard(el: HTMLElement, delayMs = 0) {
+      if (el.classList.contains("is-flipped")) return;
+      const run = () => {
+        el.classList.add("is-flipped");
+        el.addEventListener(
+          "transitionend",
+          () => {
+            el.style.willChange = "auto";
+          },
+          { once: true }
         );
+      };
+      if (delayMs > 0) {
+        window.setTimeout(run, delayMs);
+      } else {
+        run();
       }
+    }
 
-      function activateVolume(slug: string, shouldFocusTrigger = false) {
-        const target = entries.find((el) => el.dataset.volumeEntry === slug);
-        if (!target) return;
+    if (prefersReduced || cards.length === 0) {
+      cards.forEach((c) => c.classList.add("is-flipped"));
+    } else {
+      const vh = window.innerHeight;
+      const observer =
+        "IntersectionObserver" in window
+          ? new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    const target = entry.target as HTMLElement;
+                    flipCard(target, 0);
+                    observer?.unobserve(target);
+                  }
+                });
+              },
+              { threshold: 0.04, rootMargin: "0px 0px -16px 0px" }
+            )
+          : null;
 
-        // Warm-load the cover image immediately when selected on desktop
-        const img = target.querySelector<HTMLImageElement>("img[data-cover-img]");
-        if (img && img.getAttribute("loading") === "lazy") {
-          img.removeAttribute("loading");
-        }
-
-        grid?.setAttribute("data-user-switched", "true");
-        grid?.setAttribute("data-active-slug", slug);
-        for (const el of entries) {
-          const active = el.dataset.volumeEntry === slug;
-          el.setAttribute("data-active", active ? "true" : "false");
-          const btn = el.querySelector<HTMLButtonElement>("[data-select-trigger]");
-          if (btn) btn.setAttribute("aria-pressed", active ? "true" : "false");
-        }
-        syncAmbient(target);
-
-        if (shouldFocusTrigger) {
-          target.querySelector<HTMLButtonElement>("[data-select-trigger]")?.focus();
-        }
-      }
-
-      entries.forEach((entry) => {
-        const slug = entry.dataset.volumeEntry;
-        if (!slug) return;
-        const row = entry.querySelector<HTMLElement>("[data-select-volume]");
-        if (!row) return;
-
-        let hoverTimer: number | null = null;
-        row.addEventListener("pointerenter", (e) => {
-          if (desktopMq.matches && e.pointerType === "mouse") {
-            if (hoverTimer !== null) window.clearTimeout(hoverTimer);
-            hoverTimer = window.setTimeout(() => activateVolume(slug), 55);
-          }
-        });
-        row.addEventListener("pointerleave", () => {
-          if (hoverTimer !== null) {
-            window.clearTimeout(hoverTimer);
-            hoverTimer = null;
-          }
-        });
-
-        row.addEventListener("click", (e) => {
-          if (!desktopMq.matches) return;
-          const targetNode = e.target as HTMLElement | null;
-          if (targetNode?.closest("a")) return;
-          activateVolume(slug);
-        });
-      });
-
-      triggers.forEach((btn, idx) => {
-        btn.addEventListener("keydown", (e) => {
-          if (!desktopMq.matches) return;
-          let nextIdx = -1;
-          if (e.key === "ArrowDown" || e.key === "ArrowRight") nextIdx = (idx + 1) % triggers.length;
-          else if (e.key === "ArrowUp" || e.key === "ArrowLeft")
-            nextIdx = (idx - 1 + triggers.length) % triggers.length;
-          else if (e.key === "Home") nextIdx = 0;
-          else if (e.key === "End") nextIdx = triggers.length - 1;
-
-          if (nextIdx >= 0) {
-            e.preventDefault();
-            const slug = triggers[nextIdx]?.dataset.selectTrigger;
-            if (slug) activateVolume(slug, true);
+      let staggerCount = 0;
+      requestAnimationFrame(() => {
+        cards.forEach((card) => {
+          const rect = card.getBoundingClientRect();
+          if (rect.top < vh + 24) {
+            const delay = Math.min(staggerCount * 220 + 40, 550);
+            staggerCount++;
+            flipCard(card, delay);
+          } else if (observer) {
+            observer.observe(card);
+          } else {
+            flipCard(card, 0);
           }
         });
       });
 
-      window.addEventListener("lyra:theme-change", () => {
-        const slug = grid.dataset.activeSlug;
-        const current = entries.find((el) => el.dataset.volumeEntry === slug);
-        if (current) syncAmbient(current);
-      });
-
-      const initial = entries.find((el) => el.dataset.active === "true");
-      if (initial) syncAmbient(initial);
+      // Failsafe: ensure any card inside/above viewport never stays hidden
+      window.setTimeout(() => {
+        const viewBottom = window.innerHeight + 120;
+        cards.forEach((card) => {
+          if (card.getBoundingClientRect().top < viewBottom) {
+            flipCard(card, 0);
+          }
+        });
+      }, 1800);
     }
   </script>
 </BaseLayout>

@@ -4,25 +4,30 @@ import { SITE_META } from "../data/catalog";
 ---
 
 <BaseLayout
-  title={`未找到该卷目 — ${SITE_META.name}`}
-  description="你访问的页面不存在或尚未收录入 Lyra 天琴座公开馆藏。"
+  title={`未找到该页面 — ${SITE_META.name}`}
+  description="你访问的页面不存在或尚未收录入 Lyra 天琴座公开作品集。"
   canonicalPath="/404/"
   activeNav="home"
+  pageKind="error"
 >
-  <section class="container-reading" style="padding-block: clamp(5rem, 12vw, 9rem); display:flex; flex-direction:column; gap:1.25rem; align-items:flex-start;">
-    <span class="eyebrow">
-      <span class="eyebrow-dot" aria-hidden="true"></span>
-      <span>HTTP 404 · ARCHIVE NOT FOUND</span>
-    </span>
-    <h1 class="dossier-title">此卷尚未归档</h1>
-    <p class="hero-lead">
-      你访问的地址不存在，或属于尚未公开编纂的内容。可以返回馆藏目录继续翻阅已上线的年代卷宗。
+  <section class="container-reading inner-article" style="padding-block: clamp(4.5rem, 12vw, 8.5rem); display:flex; flex-direction:column; gap:1.2rem; align-items:flex-start;">
+    <span class="eyebrow">HTTP 404 · PAGE NOT FOUND</span>
+    <h1 class="dossier-title">未找到该页面</h1>
+    <p style="margin:0; color:var(--ink-secondary); max-width:34em; line-height:1.75;">
+      你访问的地址不存在，或属于尚未公开的内容。可以返回作品集继续浏览已上线的故事。
     </p>
     <div class="plate-actions">
       <a class="btn-primary" href="/">
-        <span>返回馆藏目录</span>
+        <span>返回作品集</span>
         <span class="btn-icon-ring" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M5 12h14m-6-6 6 6-6 6" />
           </svg>
         </span>

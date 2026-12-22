@@ -61,22 +61,10 @@ export function buildHomeJsonLd(): Record<string, unknown> {
           itemListElement: WORKS.map((work, index) => ({
             "@type": "ListItem",
             position: index + 1,
-            name: `${work.vol} · ${work.title}`,
+            name: work.title,
             url: work.dossierUrl,
           })),
         },
-      },
-      {
-        "@type": "FAQPage",
-        "@id": `${SITE_META.url}/#faq`,
-        mainEntity: HOME_FAQS.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
-        })),
       },
     ],
   };
@@ -118,7 +106,7 @@ export function buildWorkJsonLd(work: WorkEntry): Record<string, unknown> {
         "@type": "WebPage",
         "@id": `${work.dossierUrl}#webpage`,
         url: work.dossierUrl,
-        name: `${work.title}（${work.vol}）— ${SITE_META.name}`,
+        name: `${work.title} — ${SITE_META.name}`,
         description: work.answerFirstSummary,
         inLanguage: SITE_META.language,
         isPartOf: { "@id": WEBSITE_ID },
@@ -138,7 +126,7 @@ export function buildWorkJsonLd(work: WorkEntry): Record<string, unknown> {
           {
             "@type": "ListItem",
             position: 2,
-            name: `${work.vol} · ${work.title}`,
+            name: work.title,
             item: work.dossierUrl,
           },
         ],
@@ -168,9 +156,9 @@ export function buildAboutJsonLd(): Record<string, unknown> {
         "@type": "AboutPage",
         "@id": `${SITE_META.url}/about/#webpage`,
         url: `${SITE_META.url}/about/`,
-        name: `编纂说明与开放索引 — ${SITE_META.name}`,
+        name: `关于 Lyra 与开放索引 — ${SITE_META.name}`,
         description:
-          "Lyra（天琴座）互动视觉小说档案馆的创作原则、本地优先隐私承诺、质量护栏以及面向 AI 检索与引用的开放协议清单。",
+          "Lyra（天琴座）互动视觉小说作品集的创作原则、本地优先隐私承诺、作品总览对照、常见问题以及面向 AI 检索与引用的开放协议清单。",
         inLanguage: SITE_META.language,
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": SERIES_ID },
@@ -187,10 +175,22 @@ export function buildAboutJsonLd(): Record<string, unknown> {
           {
             "@type": "ListItem",
             position: 2,
-            name: "编纂说明",
+            name: "关于",
             item: `${SITE_META.url}/about/`,
           },
         ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE_META.url}/about/#faq`,
+        mainEntity: HOME_FAQS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
       },
     ],
   };

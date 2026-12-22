@@ -16,96 +16,46 @@
 }
 
 :root {
-  /* Default dark study ink tokens (matched seamlessly to the dark-canvas stories) */
-  --canvas-dark: #0c0d0e;
-  --surface-dark: #131517;
-  --surface-elevated-dark: #191b1f;
-  --border-dark: rgba(255, 255, 255, 0.09);
-  --border-strong-dark: rgba(255, 255, 255, 0.18);
+  /* Fixed slim navbar height (44px targets centered -> 8px top/bottom clearance) */
+  --nav-h: 60px;
+
+  /* Warm gallery paper (default on inner pages: /works/*, /about/, /404/) */
+  --canvas-light: #f4f2ed;
+  --surface-light: #ffffff;
+  --surface-elevated-light: #ece9e1;
+  --border-light: #e2ddd3;
+  --border-strong-light: #c9c2b5;
+  --ink-primary-light: #181715;
+  --ink-secondary-light: #534f49;
+  --ink-muted-light: #6c6860;
+  --accent-crimson-light: #972f26;
+  --badge-red-bg-light: #f9e8e6;
+  --badge-red-ink-light: #8f241b;
+  --badge-slate-bg-light: #e5edf5;
+  --badge-slate-ink-light: #284c6b;
+  --cta-bg-light: #181715;
+  --cta-ink-light: #faf9f6;
+  --cta-ring-bg-light: rgba(250, 249, 246, 0.16);
+
+  /* Deep study ink (optional toggle on inner pages; homepage cinema canvas is always #000) */
+  --canvas-dark: #0e1012;
+  --surface-dark: #15181c;
+  --surface-elevated-dark: #1c2026;
+  --border-dark: rgba(255, 255, 255, 0.1);
+  --border-strong-dark: rgba(255, 255, 255, 0.2);
   --ink-primary-dark: #f2efe9;
-  --ink-secondary-dark: #a9a49a;
-  --ink-muted-dark: #858077;
-  --accent-warm-dark: #e2a857;
-  --accent-red-dark: #c62828;
-  --accent-slate-dark: #7ca3c8;
-  --badge-red-bg-dark: rgba(198, 40, 40, 0.16);
-  --badge-red-ink-dark: #ef9a9a;
-  --badge-slate-bg-dark: rgba(124, 163, 200, 0.14);
-  --badge-slate-ink-dark: #b6d0e8;
-  --badge-gold-bg-dark: rgba(226, 168, 87, 0.13);
-  --badge-gold-ink-dark: #f0cb8b;
-  --bezel-outer-dark: rgba(255, 255, 255, 0.035);
-  --bezel-inset-dark: rgba(255, 255, 255, 0.09);
+  --ink-secondary-dark: #b0aba1;
+  --ink-muted-dark: #8a857c;
+  --accent-crimson-dark: #e07a6d;
+  --badge-red-bg-dark: rgba(198, 40, 40, 0.2);
+  --badge-red-ink-dark: #f5b3ab;
+  --badge-slate-bg-dark: rgba(124, 163, 200, 0.16);
+  --badge-slate-ink-dark: #bed6ec;
   --cta-bg-dark: #f2efe9;
   --cta-ink-dark: #111214;
-  --cta-ring-bg-dark: rgba(17, 18, 20, 0.1);
+  --cta-ring-bg-dark: rgba(17, 18, 20, 0.12);
 
-  /* Optional warm xuan paper light tokens */
-  --canvas-light: #fbfbfa;
-  --surface-light: #ffffff;
-  --surface-elevated-light: #f3f1ec;
-  --border-light: #e7e3db;
-  --border-strong-light: #cec8bd;
-  --ink-primary-light: #151412;
-  --ink-secondary-light: #57544e;
-  --ink-muted-light: #716d65;
-  --accent-warm-light: #9c6418;
-  --accent-red-light: #a32020;
-  --accent-slate-light: #3b6285;
-  --badge-red-bg-light: #fdebeb;
-  --badge-red-ink-light: #942725;
-  --badge-slate-bg-light: #e7f0f8;
-  --badge-slate-ink-light: #2d5578;
-  --badge-gold-bg-light: #fbf3db;
-  --badge-gold-ink-light: #7d5312;
-  --bezel-outer-light: rgba(20, 19, 17, 0.03);
-  --bezel-inset-light: rgba(255, 255, 255, 0.9);
-  --cta-bg-light: #151412;
-  --cta-ink-light: #fbfbfa;
-  --cta-ring-bg-light: rgba(251, 251, 250, 0.16);
-
-  /* Active resolved tokens (default: dark, honoring Scheme A) */
-  --canvas: var(--canvas-dark);
-  --surface: var(--surface-dark);
-  --surface-elevated: var(--surface-elevated-dark);
-  --border: var(--border-dark);
-  --border-strong: var(--border-strong-dark);
-  --ink-primary: var(--ink-primary-dark);
-  --ink-secondary: var(--ink-secondary-dark);
-  --ink-muted: var(--ink-muted-dark);
-  --accent-warm: var(--accent-warm-dark);
-  --accent-red: var(--accent-red-dark);
-  --accent-slate: var(--accent-slate-dark);
-  --badge-red-bg: var(--badge-red-bg-dark);
-  --badge-red-ink: var(--badge-red-ink-dark);
-  --badge-slate-bg: var(--badge-slate-bg-dark);
-  --badge-slate-ink: var(--badge-slate-ink-dark);
-  --badge-gold-bg: var(--badge-gold-bg-dark);
-  --badge-gold-ink: var(--badge-gold-ink-dark);
-  --bezel-outer: var(--bezel-outer-dark);
-  --bezel-inset: var(--bezel-inset-dark);
-  --cta-bg: var(--cta-bg-dark);
-  --cta-ink: var(--cta-ink-dark);
-  --cta-ring-bg: var(--cta-ring-bg-dark);
-  --active-accent: var(--accent-warm-dark);
-  --active-glow: rgba(226, 168, 87, 0.09);
-
-  /* Typography */
-  --font-serif: "Lyra Serif", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
-
-  /* Motion */
-  --ease-editorial: cubic-bezier(0.32, 0.72, 0, 1);
-
-  /* Native UI scheme — tracks <meta name="color-scheme"> */
-  color-scheme: dark;
-}
-
-/* Sync CSS color-scheme property with <meta name="color-scheme"> override */
-:root:has(> head > meta[name="color-scheme"][content="light"]),
-:root[data-theme="light"] {
-  color-scheme: light;
+  /* Active resolved tokens (default: warm gallery paper for inner pages) */
   --canvas: var(--canvas-light);
   --surface: var(--surface-light);
   --surface-elevated: var(--surface-elevated-light);
@@ -114,25 +64,52 @@
   --ink-primary: var(--ink-primary-light);
   --ink-secondary: var(--ink-secondary-light);
   --ink-muted: var(--ink-muted-light);
-  --accent-warm: var(--accent-warm-light);
-  --accent-red: var(--accent-red-light);
-  --accent-slate: var(--accent-slate-light);
+  --accent-crimson: var(--accent-crimson-light);
   --badge-red-bg: var(--badge-red-bg-light);
   --badge-red-ink: var(--badge-red-ink-light);
   --badge-slate-bg: var(--badge-slate-bg-light);
   --badge-slate-ink: var(--badge-slate-ink-light);
-  --badge-gold-bg: var(--badge-gold-bg-light);
-  --badge-gold-ink: var(--badge-gold-ink-light);
-  --bezel-outer: var(--bezel-outer-light);
-  --bezel-inset: var(--bezel-inset-light);
   --cta-bg: var(--cta-bg-light);
   --cta-ink: var(--cta-ink-light);
   --cta-ring-bg: var(--cta-ring-bg-light);
-  --active-accent: var(--accent-warm-light);
-  --active-glow: rgba(156, 100, 24, 0.06);
+  --work-accent: var(--initial-accent-light, var(--accent-crimson-light));
+
+  /* Typography */
+  --font-serif: "Lyra Serif", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Motion curves */
+  --ease-inkle: cubic-bezier(0.22, 0.85, 0.32, 1);
+  --ease-hover: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Native UI color scheme */
+  color-scheme: light;
 }
 
-:root:has(> head > meta[name="color-scheme"][content="dark"]),
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
+  --canvas: var(--canvas-dark);
+  --surface: var(--surface-dark);
+  --surface-elevated: var(--surface-elevated-dark);
+  --border: var(--border-dark);
+  --border-strong: var(--border-strong-dark);
+  --ink-primary: var(--ink-primary-dark);
+  --ink-secondary: var(--ink-secondary-dark);
+  --ink-muted: var(--ink-muted-dark);
+  --accent-crimson: var(--accent-crimson-dark);
+  --badge-red-bg: var(--badge-red-bg-dark);
+  --badge-red-ink: var(--badge-red-ink-dark);
+  --badge-slate-bg: var(--badge-slate-bg-dark);
+  --badge-slate-ink: var(--badge-slate-ink-dark);
+  --cta-bg: var(--cta-bg-dark);
+  --cta-ink: var(--cta-ink-dark);
+  --cta-ring-bg: var(--cta-ring-bg-dark);
+  --work-accent: var(--initial-accent-dark, var(--accent-crimson-dark));
+}
+
+:root[data-theme="light"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }

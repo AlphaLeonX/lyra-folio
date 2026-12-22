@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Lyra · 天琴座互动视觉小说档案馆主页与 GEO 静态底座 (lyra.yaology.com)",
+  "description": "Lyra · 天琴座互动视觉小说作品集主页与 GEO 静态底座 (lyra.yaology.com)",
   "scripts": {
     "assets": "node scripts/prepare-assets.mjs",
     "fonts": "node scripts/build-fonts.mjs",
@@ -17,13 +17,13 @@
     "verify": "npm run check && npm run build && npm run verify:facts && npm run verify:worker && npm run verify:site"
   },
   "dependencies": {
-    "astro": "^5.16.0"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260401.0",
     "typescript": "^5.8.0"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.12.0"
   }
 }
