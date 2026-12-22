@@ -1,0 +1,119 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_META } from "../../data/catalog";
+import { buildAboutJsonLd } from "../../lib/schema";
+
+const jsonLd = buildAboutJsonLd();
+---
+
+<BaseLayout
+  title={`编纂说明与开放索引 — ${SITE_META.name}`}
+  description="Lyra（天琴座）互动视觉小说档案馆的创作原则、本地优先隐私承诺、质量护栏与面向 AI 检索的开放协议清单。"
+  canonicalPath="/about/"
+  markdownAlternate="/about.md"
+  jsonLd={jsonLd}
+  activeNav="about"
+>
+  <article class="container-reading">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">{SITE_META.name}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">编纂说明</span>
+    </nav>
+
+    <header class="dossier-hero">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>COLOPHON & OPEN PROTOCOL</span>
+      </span>
+      <h1 class="dossier-title">编纂说明与开放索引</h1>
+      <p class="answer-first-box">
+        Lyra（天琴座）是 Yaology 宇宙轨道 IV「温存与记忆之轨」下的中文互联网年代切片与互动视觉小说档案馆。每一卷均扎根于真实网络记忆或公共舆论切片，免费免安装、零注册零追踪，同时向搜索引擎与 AI 检索系统开放结构化、无剧透的纯净档案。
+      </p>
+    </header>
+
+    <section class="prose-block" aria-labelledby="principles-heading">
+      <h2 id="principles-heading">一、创作原则</h2>
+      <ul>
+        <li>
+          <strong>精确到年份的年代切片</strong>：比起追逐短期热点，Lyra 更在意留住曾被普通人认真写下、转发、争论又逐渐沉底的年份记忆（1999、2008、2009、2011）。
+        </li>
+        <li>
+          <strong>克制改编与虚实分明</strong>：每部作品均清晰标注原型出处、化名边界与艺术补白范围，不替真实事件强行改写圆满结局，也不以廉价猎奇消费他人处境。
+        </li>
+        <li>
+          <strong>免费、免安装、零打扰</strong>：已上线作品打开浏览器即可完整阅读，无广告、无内购、无账号登录墙。
+        </li>
+      </ul>
+    </section>
+
+    <section class="prose-block" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">二、本地优先隐私承诺</h2>
+      <ul>
+        <li>
+          所有阅读存档、插画相册收集与结局记录均仅保存在读者当前设备的浏览器 <code>localStorage</code> 中，不上传至任何服务器。
+        </li>
+        <li>
+          Lyra 主页仅以纯只读方式读取同源既有作品键以点亮书签提示，绝不写入、修改或清除任何存档数据。
+        </li>
+      </ul>
+    </section>
+
+    <section class="prose-block" aria-labelledby="engineering-heading">
+      <h2 id="engineering-heading">三、工程与质量护栏</h2>
+      <p>
+        Lyra 下属已上线作品由同宇宙的 <strong>Canopus</strong> 互动视觉小说质量体系统一护航，覆盖剧本状态机静态校验、四方资产清单一致性、低功耗渲染控制以及多视口移动端冒烟回归。
+      </p>
+      <p>
+        本主页与全部作品档案页采用纯静态 HTML 直出，核心正文、规格表、分幕索引与常见问题均不依赖客户端 JavaScript 执行，确保在弱网、微信内置浏览器与 AI 爬虫环境下都可读、可引用。
+      </p>
+    </section>
+
+    <section class="prose-block" aria-labelledby="geo-heading">
+      <h2 id="geo-heading">四、面向 AI 检索与开发者的开放协议</h2>
+      <div tabindex="0" role="region" aria-labelledby="geo-table-caption" class="table-wrapper">
+        <table class="data-table">
+          <caption id="geo-table-caption">Lyra 开放给搜索引擎与 AI Agent 的机器可读端点</caption>
+          <thead>
+            <tr>
+              <th scope="col">端点 / 机制</th>
+              <th scope="col">说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="/llms.txt">/llms.txt</a></th>
+              <td>遵循 llmstxt.org 规范的精选目录导航索引。</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/llms-full.txt">/llms-full.txt</a></th>
+              <td>单文件全量无剧透档案，适合 Agent 一次完整读取。</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/catalog.json">/catalog.json</a></th>
+              <td>结构化馆藏目录 JSON，涵盖卷号、规格、状态与分幕索引。</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/sitemap.xml">/sitemap.xml</a></th>
+              <td>包含全部 HTML 档案页与已上线作品子路径的站点地图。</td>
+            </tr>
+            <tr>
+              <th scope="row">Accept: text/markdown</th>
+              <td>请求 <code>/</code>、<code>/about/</code> 或 <code>/works/&lt;slug&gt;/</code> 时按 HTTP 内容协商返回纯 Markdown 镜像，并附带 <code>Content-Signal</code> 与 <code>x-markdown-tokens</code>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="prose-block" aria-labelledby="scope-heading">
+      <h2 id="scope-heading">五、当前公开目录边界</h2>
+      <p>
+        当前公开馆藏收录 3 部已上线作品（<code>fireworks-1999</code>、<code>still-2008</code>、<code>redline-2011</code>）与 1 部编纂打磨中的作品（<code>morse-2009</code>）。尚在早期规划中的内容暂不列入公开目录。
+      </p>
+      <p>
+        <a class="dossier-ref-link standalone-link" href="/about.md">查看本页纯 Markdown 镜像 →</a>
+      </p>
+    </section>
+  </article>
+</BaseLayout>

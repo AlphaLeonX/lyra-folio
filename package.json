@@ -1,0 +1,29 @@
+{
+  "name": "@yaology/lyra-folio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lyra · 天琴座互动视觉小说档案馆主页与 GEO 静态底座 (lyra.yaology.com)",
+  "scripts": {
+    "assets": "node scripts/prepare-assets.mjs",
+    "fonts": "node scripts/build-fonts.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "tsc --noEmit",
+    "verify:facts": "node scripts/verify-facts.mjs",
+    "verify:worker": "node --experimental-strip-types scripts/verify-worker.mjs",
+    "verify:site": "node scripts/verify-site.mjs",
+    "verify": "npm run check && npm run build && npm run verify:facts && npm run verify:worker && npm run verify:site"
+  },
+  "dependencies": {
+    "astro": "^5.16.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260401.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

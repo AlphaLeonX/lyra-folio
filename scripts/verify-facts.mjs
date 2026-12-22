@@ -1,0 +1,190 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const LYRA_DIR = path.resolve(ROOT, "..");
+const DIST_DIR = path.join(ROOT, "dist");
+
+const errors = [];
+const checks = [];
+
+function assert(cond, label, detail = "") {
+  if (cond) checks.push(`[OK] ${label}`);
+  else errors.push(`[FAIL] ${label}${detail ? ` — ${detail}` : ""}`);
+}
+
+function walkFiles(dirPath, exts) {
+  if (!fs.existsSync(dirPath)) return [];
+  const out = [];
+  for (const e of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const full = path.join(dirPath, e.name);
+    if (e.isDirectory()) out.push(...walkFiles(full, exts));
+    else if (e.isFile() && exts.some((ext) => e.name.endsWith(ext))) out.push(full);
+  }
+  return out.sort();
+}
+
+// 1. Required dist artifacts
+const requiredArtifacts = [
+  "index.html",
+  "index.md",
+  "about/index.html",
+  "about.md",
+  "works/fireworks-1999/index.html",
+  "works/fireworks-1999.md",
+  "works/still-2008/index.html",
+  "works/still-2008.md",
+  "works/morse-2009/index.html",
+  "works/morse-2009.md",
+  "works/redline-2011/index.html",
+  "works/redline-2011.md",
+  "llms.txt",
+  "llms-full.txt",
+  "catalog.json",
+  "sitemap.xml",
+  "robots.txt",
+  "404.html",
+  "og-cover.jpg",
+  "favicon.svg",
+  "manifest.webmanifest",
+  "fonts/lyra-serif-regular.woff2",
+  "fonts/lyra-serif-bold.woff2",
+];
+for (const rel of requiredArtifacts) {
+  assert(fs.existsSync(path.join(DIST_DIR, rel)), `artifact exists: dist/${rel}`);
+}
+
+// 2. Font size <= 160 KB
+for (const fontName of ["lyra-serif-regular.woff2", "lyra-serif-bold.woff2"]) {
+  const full = path.join(DIST_DIR, "fonts", fontName);
+  if (fs.existsSync(full)) {
+    const size = fs.statSync(full).size;
+    assert(size <= 160 * 1024, `font size <= 160KB: ${fontName} (${(size / 1024).toFixed(1)}KB)`);
+  }
+}
+
+// 3. Cross-repo factual consistency against sibling works (skipped cleanly in single-repo CI)
+const catalog = JSON.parse(fs.readFileSync(path.join(DIST_DIR, "catalog.json"), "utf8"));
+const bySlug = Object.fromEntries(catalog.works.map((w) => [w.slug, w]));
+
+const hasSiblingRepos =
+  fs.existsSync(path.join(LYRA_DIR, "fireworks-1999", "public", "assets", "cg")) &&
+  fs.existsSync(path.join(LYRA_DIR, "still-2008", "public", "assets", "cg")) &&
+  fs.existsSync(path.join(LYRA_DIR, "redline-2011", "public", "assets", "cg"));
+
+if (hasSiblingRepos) {
+  // fireworks-1999
+  const fwCgFiles = fs.readdirSync(path.join(LYRA_DIR, "fireworks-1999/public/assets/cg")).filter((f) => f.endsWith(".webp")).length;
+  const fwBgFiles = fs.readdirSync(path.join(LYRA_DIR, "fireworks-1999/public/assets/bg")).filter((f) => f.endsWith(".webp")).length;
+  const fwStorage = fs.readFileSync(path.join(LYRA_DIR, "fireworks-1999/src/engine/storage.ts"), "utf8");
+  assert(bySlug["fireworks-1999"].metrics.cgCount === fwCgFiles, `fireworks-1999 cgCount === ${fwCgFiles}`);
+  assert(bySlug["fireworks-1999"].metrics.bgCount === fwBgFiles, `fireworks-1999 bgCount === ${fwBgFiles}`);
+  for (const k of ["fireworks1999_saves_v1", "fireworks1999_cgs_v1", "fireworks1999_endings_v1", "fireworks1999_unlocked_chapters_v1"]) {
+    assert(fwStorage.includes(`"${k}"`), `fireworks-1999 storage key verified: ${k}`);
+  }
+
+  // still-2008
+  const stCgFiles = fs.readdirSync(path.join(LYRA_DIR, "still-2008/public/assets/cg")).filter((f) => f.endsWith(".webp")).length;
+  const stBgFiles = fs.readdirSync(path.join(LYRA_DIR, "still-2008/public/assets/bg")).filter((f) => f.endsWith(".webp")).length;
+  const stStorage = fs.readFileSync(path.join(LYRA_DIR, "still-2008/src/engine/storage.ts"), "utf8");
+  const stVn = fs.readFileSync(path.join(LYRA_DIR, "still-2008/src/types/vn.ts"), "utf8");
+  const stPropMatches = stVn.slice(stVn.indexOf("PROP_CATALOG"), stVn.indexOf("CG_LIST")).match(/^\s{2}[a-z0-9_]+:\s*\{/gm) ?? [];
+  assert(bySlug["still-2008"].metrics.cgCount === stCgFiles, `still-2008 cgCount === ${stCgFiles}`);
+  assert(bySlug["still-2008"].metrics.bgCount === stBgFiles, `still-2008 bgCount === ${stBgFiles}`);
+  assert(bySlug["still-2008"].metrics.propsCount === stPropMatches.length, `still-2008 propsCount === ${stPropMatches.length}`);
+  for (const k of ["still_2008_progress_v1", "still_2008_auto_v1", "still_2008_slots_v1"]) {
+    assert(stStorage.includes(`"${k}"`), `still-2008 storage key verified: ${k}`);
+  }
+
+  // redline-2011
+  const rlCgFiles = fs.readdirSync(path.join(LYRA_DIR, "redline-2011/public/assets/cg")).filter((f) => f.endsWith(".webp")).length;
+  const rlBgFiles = fs.readdirSync(path.join(LYRA_DIR, "redline-2011/public/assets/bg")).filter((f) => f.endsWith(".webp")).length;
+  const rlStorage = fs.readFileSync(path.join(LYRA_DIR, "redline-2011/src/engine/storage.ts"), "utf8");
+  assert(bySlug["redline-2011"].metrics.cgCount === rlCgFiles, `redline-2011 cgCount === ${rlCgFiles}`);
+  assert(bySlug["redline-2011"].metrics.bgCount === rlBgFiles, `redline-2011 bgCount === ${rlBgFiles}`);
+  for (const k of ["redline_2011_progress_v1", "redline_2011_auto_v1", "redline_2011_slots_v1"]) {
+    assert(rlStorage.includes(`"${k}"`), `redline-2011 storage key verified: ${k}`);
+  }
+} else if (process.env.CI === "true") {
+  console.log("[verify:facts] CI single-repo mode: skipping sibling repo disk cross-check.");
+} else {
+  assert(false, "sibling repos present for local cross-repo fact check", LYRA_DIR);
+}
+
+// morse-2009 must be drafting with no playUrl
+assert(bySlug["morse-2009"].status === "drafting" && bySlug["morse-2009"].playUrl === null, "morse-2009 marked drafting with null playUrl");
+
+// 4. Anti-spoiler, anti-scope-leak, and anti-AI-cliche scan across all built text files
+const textFiles = walkFiles(DIST_DIR, [".html", ".md", ".txt", ".json", ".xml"]);
+const bannedPatterns = [
+  { re: /I\s+LOVE\s+YOU\s+TOO/i, label: "morse-2009 final plaintext spoiler" },
+  { re: /我也爱你/, label: "morse-2009 Chinese plaintext spoiler" },
+  { re: /GZGTGOGXNCS/i, label: "morse-2009 Layer 2 cipher spoiler" },
+  { re: /OOTUOYEVOLI/i, label: "morse-2009 Layer 4 cipher spoiler" },
+  { re: /OTOEOIOUYVL/i, label: "morse-2009 Layer 3 cipher spoiler" },
+  { re: /4194418141634192622374/, label: "morse-2009 Layer 1 cipher spoiler" },
+  { re: /鬼镖/, label: "excluded planned work 鬼镖边账 leaked" },
+  { re: /游戏厅秘籍|秘籍生效/, label: "fireworks-1999 cheat code leaked" },
+  { re: /宿命感|破防|双向奔赴|灵魂共振|全世界都安静了|闭环赋能|极致体验|沉浸式拉满/, label: "banned AI cliche phrase" },
+  { re: /fonts\.googleapis\.com|fonts\.gstatic\.com/, label: "external Google Fonts CDN leak" },
+];
+for (const file of textFiles) {
+  const rel = path.relative(DIST_DIR, file);
+  const content = fs.readFileSync(file, "utf8");
+  for (const rule of bannedPatterns) {
+    assert(!rule.re.test(content), `clean (${rule.label}): ${rel}`);
+  }
+}
+
+// 5. Read-only localStorage audit on source scripts
+const bookmarkSrc = fs.readFileSync(path.join(ROOT, "src/scripts/bookmarks.ts"), "utf8");
+assert(
+  !/localStorage\.(setItem|removeItem|clear)\s*\(/.test(bookmarkSrc),
+  "bookmarks.ts is strictly read-only (no setItem/removeItem/clear)"
+);
+
+// 6. Validate all JSON-LD blocks in dist HTML
+const htmlFiles = walkFiles(DIST_DIR, [".html"]).filter((f) => !f.endsWith("404.html"));
+let jsonLdCount = 0;
+for (const file of htmlFiles) {
+  const rel = path.relative(DIST_DIR, file);
+  const html = fs.readFileSync(file, "utf8");
+  const matches = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+  assert(matches.length >= 1, `JSON-LD present in ${rel}`);
+  for (const m of matches) {
+    try {
+      const parsed = JSON.parse(m[1]);
+      assert(parsed["@context"] === "https://schema.org" && Array.isArray(parsed["@graph"]), `valid @graph schema in ${rel}`);
+      jsonLdCount++;
+    } catch (err) {
+      assert(false, `valid JSON-LD parse in ${rel}`, String(err));
+    }
+  }
+}
+
+// 7. Validate llms.txt strict structure (1 H1, blockquote immediately after, H2 sections)
+const llmsTxt = fs.readFileSync(path.join(DIST_DIR, "llms.txt"), "utf8");
+const h1Matches = llmsTxt.match(/^# .+$/gm) ?? [];
+const h2Matches = llmsTxt.match(/^## .+$/gm) ?? [];
+assert(h1Matches.length === 1, "llms.txt has exactly 1 H1");
+assert(/^# .+\n\n> .+/m.test(llmsTxt), "llms.txt has blockquote summary after H1");
+assert(h2Matches.length >= 2, "llms.txt has categorized H2 sections");
+
+// 8. Validate robots.txt & sitemap.xml
+const robots = fs.readFileSync(path.join(DIST_DIR, "robots.txt"), "utf8");
+for (const bot of ["OAI-SearchBot", "PerplexityBot", "ClaudeBot", "Baiduspider", "Bytespider", "Google-Extended"]) {
+  assert(robots.includes(`User-agent: ${bot}`), `robots.txt explicitly allows ${bot}`);
+}
+const sitemap = fs.readFileSync(path.join(DIST_DIR, "sitemap.xml"), "utf8");
+assert(sitemap.includes("https://lyra.yaology.com/fireworks-1999/"), "sitemap includes fireworks-1999");
+assert(sitemap.includes("https://lyra.yaology.com/7-still/"), "sitemap includes still-2008");
+assert(sitemap.includes("https://lyra.yaology.com/redline-2011/"), "sitemap includes redline-2011");
+assert(!sitemap.includes("https://lyra.yaology.com/morse-2009/"), "sitemap excludes unpublished morse-2009 play URL");
+assert(sitemap.includes("https://lyra.yaology.com/works/morse-2009/"), "sitemap includes morse-2009 dossier URL");
+
+if (errors.length > 0) {
+  console.error(`\n[verify:facts] FAIL (${errors.length} errors, ${checks.length} passed):`);
+  for (const e of errors) console.error("  " + e);
+  process.exit(1);
+}
+console.log(`[verify:facts] PASS (${checks.length} checks passed, ${jsonLdCount} JSON-LD graphs verified, 0 errors)`);

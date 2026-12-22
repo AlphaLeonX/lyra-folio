@@ -1,0 +1,237 @@
+---
+import "../styles/tokens.css";
+import "../styles/editorial.css";
+import { SITE_META } from "../data/catalog";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogImage?: string;
+  markdownAlternate?: string;
+  jsonLd?: Record<string, unknown>;
+  initialAccentDark?: string;
+  initialAccentLight?: string;
+  activeNav?: "home" | "about" | "works";
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImage = SITE_META.ogImage,
+  markdownAlternate,
+  jsonLd,
+  initialAccentDark = "#E2A857",
+  initialAccentLight = "#9C6418",
+  activeNav = "home",
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE_META.url).toString();
+const fullOgImage = ogImage.startsWith("http") ? ogImage : new URL(ogImage, SITE_META.url).toString();
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
+---
+
+<!doctype html>
+<html
+  lang="zh-CN"
+  style={`--initial-accent-dark: ${initialAccentDark}; --initial-accent-light: ${initialAccentLight};`}
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0d0e" />
+    <script is:inline>
+      (function () {
+        var scheme = "dark";
+        try {
+          var saved = localStorage.getItem("lyra_folio_scheme_v1");
+          if (saved === "light" || saved === "dark") {
+            scheme = saved;
+          }
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", scheme);
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute("content", scheme === "light" ? "#fbfbfa" : "#0c0d0e");
+        document.documentElement.dataset.theme = scheme;
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="author" content={SITE_META.publisher} />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link
+      rel="preload"
+      href="/fonts/lyra-serif-bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {markdownAlternate && (
+      <link rel="alternate" type="text/markdown" href={markdownAlternate} title="Markdown 版本" />
+    )}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs Index" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={SITE_META.name} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={fullOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={fullOgImage} />
+
+    {jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
+    <slot name="head" />
+  </head>
+  <body data-active-nav={activeNav}>
+    <a class="skip-link" href="#main-content">跳至正文</a>
+    <div class="chronicle-top-rule" aria-hidden="true"></div>
+    <div class="ambient-field" aria-hidden="true"></div>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <div class="page-shell">
+      <div class="container-wide">
+        <header class="site-header">
+          <a class="brand-mark" href="/" aria-label="返回 Lyra 天琴座首页">
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.6" />
+              <path d="M22 17 L30 23 L27 42 L39 46 L42 27 L30 23" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.8" stroke-linejoin="round" />
+              <circle cx="22" cy="17" r="3.4" fill="currentColor" />
+              <circle cx="30" cy="23" r="1.9" fill="currentColor" />
+              <circle cx="42" cy="27" r="1.9" fill="currentColor" fill-opacity="0.8" />
+              <circle cx="27" cy="42" r="2.1" fill="currentColor" />
+              <circle cx="39" cy="46" r="2.2" fill="currentColor" fill-opacity="0.85" />
+            </svg>
+            <span class="brand-text">
+              <span class="brand-name">LYRA ARCHIVE</span>
+              <span class="brand-sub">1999—2026 · 03 VOLUMES PUBLISHED</span>
+            </span>
+          </a>
+
+          <nav class="header-nav" aria-label="主导航">
+            <a
+              class="nav-link-catalog"
+              href="/#catalog"
+              aria-current={activeNav === "home" ? "page" : undefined}
+            >
+              <span class="nav-label-full">馆藏目录</span>
+              <span class="nav-label-compact">目录</span>
+            </a>
+            <a
+              class="nav-link-about"
+              href="/about/"
+              aria-current={activeNav === "about" ? "page" : undefined}
+            >
+              <span class="nav-label-full">编纂说明</span>
+              <span class="nav-label-compact">说明</span>
+            </a>
+            <a class="nav-link-llms" href="/llms.txt">llms.txt</a>
+            <button
+              type="button"
+              class="theme-toggle"
+              id="theme-toggle-btn"
+            >
+              <span class="when-dark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+                </svg>
+                <span>宣纸</span>
+                <span class="sr-only">切换至暖宣纸浅色主题</span>
+              </span>
+              <span class="when-light">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span>墨底</span>
+                <span class="sr-only">切换回深墨暗色主题</span>
+              </span>
+            </button>
+          </nav>
+        </header>
+
+        <main id="main-content">
+          <slot />
+        </main>
+
+        <footer class="site-footer">
+          <div>
+            <span>{SITE_META.publisher} · {SITE_META.orbit}</span>
+          </div>
+          <div class="footer-links" aria-label="索引与档案链接">
+            <a href="/about/">编纂说明</a>
+            <a href="/llms.txt">llms.txt</a>
+            <a href="/llms-full.txt">llms-full.txt</a>
+            <a href="/catalog.json">catalog.json</a>
+            <a href="/sitemap.xml">sitemap.xml</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      import { hydrateReadOnlyBookmarks } from "../scripts/bookmarks";
+
+      const SCHEME_KEY = "lyra_folio_scheme_v1";
+
+      function applyScheme(next: "dark" | "light") {
+        const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", next);
+        document.documentElement.dataset.theme = next;
+        const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute("content", next === "light" ? "#fbfbfa" : "#0c0d0e");
+      }
+
+      const toggleBtn = document.getElementById("theme-toggle-btn");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+          const next = current === "light" ? "dark" : "light";
+          applyScheme(next);
+          try {
+            if (next === "dark") {
+              localStorage.removeItem(SCHEME_KEY);
+            } else {
+              localStorage.setItem(SCHEME_KEY, "light");
+            }
+          } catch {
+            // ignore restricted storage contexts
+          }
+          window.dispatchEvent(new CustomEvent("lyra:theme-change", { detail: next }));
+        });
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === SCHEME_KEY) {
+          const next = e.newValue === "light" ? "light" : "dark";
+          applyScheme(next);
+          window.dispatchEvent(new CustomEvent("lyra:theme-change", { detail: next }));
+        }
+      });
+
+      // Pure read-only localStorage bookmark hydration
+      hydrateReadOnlyBookmarks();
+    </script>
+  </body>
+</html>
