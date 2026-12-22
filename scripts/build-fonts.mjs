@@ -107,12 +107,17 @@ for (const ch of innerRegBlocks.join(" ")) {
 }
 const innerRegText = [...innerRegChars].join("");
 
-// 3. Bold font (weight 700): ASCII + all inner-page headings/titles (never downloaded on /)
+// 3. Bold font (weight 700): ASCII + inner-page serif headings/titles (never downloaded on /)
 const boldChars = new Set([...ASCII_ALL]);
-const boldBlocks = [];
+const boldBlocks = [...workTitleMatches];
 for (const f of sourceFiles) {
   const content = fs.readFileSync(f, "utf8");
-  for (const m of content.matchAll(/(?:title|shortTitle|tagline)\s*:\s*"([^"]+)"/g)) {
+  if (!f.endsWith("catalog.ts")) {
+    for (const m of content.matchAll(/\b(?:title|rosterTitle|name)\s*:\s*"([^"]+)"/g)) {
+      boldBlocks.push(m[1]);
+    }
+  }
+  for (const m of content.matchAll(/\bshortTitle\s*:\s*"([^"]+)"/g)) {
     boldBlocks.push(m[1]);
   }
   for (const m of content.matchAll(/<(?:h1|h2)[^>]*>([\s\S]*?)<\/(?:h1|h2)>/g)) {
@@ -120,7 +125,7 @@ for (const f of sourceFiles) {
   }
 }
 boldBlocks.push(
-  "天琴座关于作品总览对照表创作原则与隐私承诺常见问题质量护栏与开放协议作品档案规格无剧透内容梗概分幕索引原型出处与虚实边界制作与体验特色相关参考与署名未找到该页面"
+  "天琴座关于作品总览对照表创作原则与隐私承诺常见问题质量护栏与开放协议未找到该页面"
 );
 for (const ch of boldBlocks.join(" ")) {
   if (isSupportedGlyphChar(ch)) boldChars.add(ch);

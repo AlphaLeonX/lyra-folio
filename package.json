@@ -6,6 +6,7 @@
   "description": "Lyra · 天琴座互动视觉小说作品集主页与 GEO 静态底座 (lyra.yaology.com)",
   "scripts": {
     "assets": "node scripts/prepare-assets.mjs",
+    "reels": "node scripts/record-reels.mjs",
     "fonts": "node scripts/build-fonts.mjs",
     "dev": "astro dev",
     "build": "astro build",

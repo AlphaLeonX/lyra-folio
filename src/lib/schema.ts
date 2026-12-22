@@ -1,4 +1,5 @@
 import { SITE_META, WORKS, HOME_FAQS, type WorkEntry } from "../data/catalog";
+import { WORK_SHOWCASES } from "../data/showcase";
 
 const SERIES_ID = `${SITE_META.url}/#series`;
 const ORG_ID = `${SITE_META.publisherUrl}/#organization`;
@@ -71,6 +72,15 @@ export function buildHomeJsonLd(): Record<string, unknown> {
 }
 
 export function buildWorkJsonLd(work: WorkEntry): Record<string, unknown> {
+  const showcase = WORK_SHOWCASES[work.slug];
+  const screenshots: string[] = [];
+  for (const beat of showcase.beats) {
+    screenshots.push(`${SITE_META.url}/images/showcase/${work.slug}/${beat.firstId ?? beat.id}-1080w.webp`);
+    if (beat.secondId) {
+      screenshots.push(`${SITE_META.url}/images/showcase/${work.slug}/${beat.secondId}-1080w.webp`);
+    }
+  }
+
   const workEntity: Record<string, unknown> = {
     "@type": work.status === "published" ? ["CreativeWork", "Book", "VideoGame"] : ["CreativeWork", "Book"],
     "@id": `${work.dossierUrl}#work`,
@@ -80,6 +90,7 @@ export function buildWorkJsonLd(work: WorkEntry): Record<string, unknown> {
     url: work.playUrl ?? work.dossierUrl,
     mainEntityOfPage: work.dossierUrl,
     image: `${SITE_META.url}${work.coverImage}`,
+    screenshot: screenshots,
     inLanguage: SITE_META.language,
     genre: [...work.genreSchema],
     temporalCoverage: work.temporalCoverage,
@@ -97,6 +108,17 @@ export function buildWorkJsonLd(work: WorkEntry): Record<string, unknown> {
     workEntity.gamePlatform = "Web Browser";
     workEntity.playMode = "SinglePlayer";
     workEntity.operatingSystem = "Any (Web Browser, iOS Safari, Android Chrome, WeChat)";
+  }
+
+  if (showcase.reel) {
+    workEntity.trailer = {
+      "@type": "VideoObject",
+      name: `${work.title} 实机画面预览`,
+      description: showcase.reel.caption,
+      thumbnailUrl: `${SITE_META.url}${showcase.reel.posterWebp}`,
+      contentUrl: `${SITE_META.url}${showcase.reel.mp4Src}`,
+      uploadDate: work.dateModified,
+    };
   }
 
   return {
@@ -132,18 +154,6 @@ export function buildWorkJsonLd(work: WorkEntry): Record<string, unknown> {
         ],
       },
       workEntity,
-      {
-        "@type": "FAQPage",
-        "@id": `${work.dossierUrl}#faq`,
-        mainEntity: work.faqs.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
-        })),
-      },
     ],
   };
 }

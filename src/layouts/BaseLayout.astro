@@ -12,6 +12,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   initialAccentDark?: string;
   initialAccentLight?: string;
+  workThemeColor?: string;
+  bodyStyle?: string;
   activeNav?: "home" | "about" | "works";
   pageKind?: "home" | "work" | "about" | "error";
 }
@@ -25,6 +27,8 @@ const {
   jsonLd,
   initialAccentDark = "#E2A857",
   initialAccentLight = "#972f26",
+  workThemeColor,
+  bodyStyle,
   activeNav = "home",
   pageKind = "about",
 } = Astro.props;
@@ -34,21 +38,27 @@ const fullOgImage = ogImage.startsWith("http")
   ? ogImage
   : new URL(ogImage, SITE_META.url).toString();
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
-const isHome = pageKind === "home";
+const isDarkPage = pageKind === "home" || pageKind === "work";
+const initialThemeColor =
+  pageKind === "home"
+    ? "#08080a"
+    : pageKind === "work"
+      ? (workThemeColor ?? "#0e1012")
+      : "#f4f2ed";
 ---
 
 <!doctype html>
 <html
   lang="zh-CN"
   data-page={pageKind}
-  data-theme={isHome ? "dark" : "light"}
+  data-theme={isDarkPage ? "dark" : "light"}
   style={`--initial-accent-dark: ${initialAccentDark}; --initial-accent-light: ${initialAccentLight};`}
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content={isHome ? "dark" : "light"} />
-    <meta name="theme-color" content={isHome ? "#08080a" : "#f4f2ed"} />
+    <meta name="color-scheme" content={isDarkPage ? "dark" : "light"} />
+    <meta name="theme-color" content={initialThemeColor} />
     <script is:inline define:vars={{ pageKind }}>
       (function () {
         var root = document.documentElement;
@@ -62,6 +72,18 @@ const isHome = pageKind === "home";
           ) {
             root.classList.add("js-flip-ready");
           }
+        } else if (pageKind === "work") {
+          scheme = "dark";
+          var supportsScrollTimeline =
+            typeof CSS !== "undefined" &&
+            typeof CSS.supports === "function" &&
+            CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+          var prefersReduced =
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (!supportsScrollTimeline && !prefersReduced) {
+            root.classList.add("js-reveal-ready");
+          }
         } else {
           try {
             var saved = localStorage.getItem("lyra_folio_inner_scheme_v1");
@@ -73,12 +95,14 @@ const isHome = pageKind === "home";
         root.dataset.theme = scheme;
         var meta = document.querySelector('meta[name="color-scheme"]');
         if (meta) meta.setAttribute("content", scheme);
-        var themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) {
-          themeMeta.setAttribute(
-            "content",
-            pageKind === "home" ? "#08080a" : scheme === "dark" ? "#0e1012" : "#f4f2ed"
-          );
+        if (pageKind !== "work") {
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute(
+              "content",
+              pageKind === "home" ? "#08080a" : scheme === "dark" ? "#0e1012" : "#f4f2ed"
+            );
+          }
         }
       })();
     </script>
@@ -128,7 +152,7 @@ const isHome = pageKind === "home";
 
     {jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
   </head>
-  <body data-page={pageKind} data-active-nav={activeNav}>
+  <body data-page={pageKind} data-active-nav={activeNav} style={bodyStyle}>
     <a class="skip-link" href="#main-content">跳至正文</a>
 
     <header class="site-header">
@@ -154,7 +178,7 @@ const isHome = pageKind === "home";
 
         <nav class="header-nav" aria-label="主导航">
           <a href="/about/" aria-current={activeNav === "about" ? "page" : undefined}>关于</a>
-          {!isHome && (
+          {!isDarkPage && (
             <button type="button" class="theme-toggle" id="theme-toggle-btn">
               <span class="when-light">
                 <svg
@@ -236,7 +260,8 @@ const isHome = pageKind === "home";
       }
 
       window.addEventListener("storage", (e) => {
-        if (document.documentElement.dataset.page === "home") return;
+        const page = document.documentElement.dataset.page;
+        if (page === "home" || page === "work") return;
         if (e.key === INNER_SCHEME_KEY) {
           const next = e.newValue === "dark" ? "dark" : "light";
           applyInnerScheme(next);

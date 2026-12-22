@@ -1,7 +1,12 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { SITE_META, WORKS, type WorkEntry } from "../../../data/catalog";
-import { getCoverSources } from "../../../lib/media";
+import { WORK_SHOWCASES } from "../../../data/showcase";
+import {
+  getHeroBackdropSources,
+  getBeatStillSources,
+  getSpriteSources,
+} from "../../../lib/media";
 import { buildWorkJsonLd } from "../../../lib/schema";
 
 export function getStaticPaths() {
@@ -22,32 +27,35 @@ interface Props {
 }
 
 const { work, prevWork, nextWork } = Astro.props;
+const showcase = WORK_SHOWCASES[work.slug];
 const isDrafting = work.status === "drafting";
-const isLatest = work.ribbonLabel === "最新上线";
 const jsonLd = buildWorkJsonLd(work);
-const coverSources = getCoverSources(work.slug);
+const heroBackdrop = getHeroBackdropSources(work.slug, showcase.heroBackdropKind);
 const quickMeta = `${work.metrics.chaptersCount} 幕 · ${work.metrics.readingTime} · ${isDrafting ? "编纂中" : "免费免安装 · 本地存档"}`;
 
-const specRows: Array<[string, string]> = [
-  ["故事年代", work.era],
-  ["题材定位", work.genreTag],
-  ["当前状态", isDrafting ? "编纂打磨中（暂未开放游玩）" : isLatest ? "已上线 · 最新上线" : "已上线"],
-  ["原型与出处", work.sourceBasis],
-  ["分幕篇幅", `${work.metrics.chaptersCount} 幕`],
-  [
-    "视觉插画",
-    work.metrics.cgNote ??
-      `${work.metrics.cgCount} 张原创 CG${work.metrics.bgCount ? ` / ${work.metrics.bgCount} 张场景背景` : ""}`,
-  ],
-  ...(work.metrics.propsCount
-    ? [["可收集信物", `${work.metrics.propsCount} 件`] as [string, string]]
-    : []),
-  ["配乐与声景", work.metrics.audioSummary],
-  ["结局结构", work.metrics.endingsSummary],
-  ["预计时长", work.metrics.readingTime],
-  ["通关解锁", work.metrics.unlockableSummary],
-  ["运行环境", "手机 Safari / Chrome / 微信内置浏览器 / 桌面浏览器（免下载免费）"],
-];
+function splitSiblingTitle(title: string): string[] {
+  const idx = title.indexOf("·");
+  if (idx === -1) return [title];
+  return [title.slice(0, idx + 1), title.slice(idx + 1)];
+}
+
+const t = showcase.theme;
+const workThemeVars = [
+  `--work-canvas: ${t.pageBg}`,
+  `--work-surface: ${t.surfaceBg}`,
+  `--work-border: ${t.surfaceBorder}`,
+  `--work-ink: ${t.inkPrimary}`,
+  `--work-ink-secondary: ${t.inkSecondary}`,
+  `--work-ink-muted: ${t.inkMuted}`,
+  `--work-cream: ${t.creamTint}`,
+  `--work-accent: ${t.accent}`,
+  `--work-cta-bg: ${t.ctaBg}`,
+  `--work-cta-ink: ${t.ctaInk}`,
+  `--work-roster-glow: ${t.rosterGlow}`,
+].join("; ");
+
+const heroSpriteCount = showcase.heroSprites.length;
+const rosterCount = showcase.roster?.length ?? 0;
 ---
 
 <BaseLayout
@@ -57,8 +65,10 @@ const specRows: Array<[string, string]> = [
   ogImage={work.ogImage}
   markdownAlternate={work.markdownPath}
   jsonLd={jsonLd}
-  initialAccentDark={work.accentDark}
+  initialAccentDark={t.accent}
   initialAccentLight={work.accentLight}
+  workThemeColor={t.pageBg}
+  bodyStyle={workThemeVars}
   activeNav="works"
   pageKind="work"
 >
@@ -67,64 +77,96 @@ const specRows: Array<[string, string]> = [
     rel="preload"
     as="image"
     type="image/avif"
-    imagesrcset={coverSources.avifSrcset}
+    imagesrcset={heroBackdrop.avifSrcset}
     imagesizes="100vw"
     fetchpriority="high"
   />
 
-  <div class="work-fixed-banner" aria-hidden="true">
-    <picture class="work-banner-media">
-      <source type="image/avif" srcset={coverSources.avifSrcset} sizes="100vw" />
-      <source type="image/webp" srcset={coverSources.webpSrcset} sizes="100vw" />
-      <img
-        class={`work-banner-img${isDrafting ? " is-drafting" : ""}`}
-        style={`--focal: ${work.coverFocal};`}
-        src={coverSources.fallback}
-        alt=""
-        width="1600"
-        height="900"
-        fetchpriority="high"
-        decoding="sync"
-      />
-    </picture>
-    <div class="work-banner-vignette"></div>
-  </div>
+  <article class={`work-showcase${isDrafting ? " is-drafting" : ""}`} data-work={work.slug}>
+    <!-- 1. Multi-layer Parallax Hero -->
+    <header class={`work-parallax-hero${heroSpriteCount === 0 ? " is-solo-bg" : ""}`}>
+      <div class="work-hero-bg-layer" aria-hidden="true">
+        <picture class="work-hero-bg-picture">
+          <source type="image/avif" srcset={heroBackdrop.avifSrcset} sizes="100vw" />
+          <source type="image/webp" srcset={heroBackdrop.webpSrcset} sizes="100vw" />
+          <img
+            class={`work-hero-bg-img${isDrafting ? " is-drafting" : ""}`}
+            style={`--focal: ${showcase.heroBackdropFocal};`}
+            src={heroBackdrop.fallback}
+            alt=""
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            decoding="sync"
+          />
+        </picture>
+      </div>
 
-  <div class="work-hero-stage">
-    <div class="work-hero-inner">
-      {work.ribbonLabel && (
-        <span class={`work-hero-badge${work.ribbonTone === "slate" ? " is-slate" : ""}`}>
-          {work.ribbonLabel}
-        </span>
+      {heroSpriteCount > 0 && (
+        <div
+          class={`work-hero-sprites is-count-${heroSpriteCount}`}
+          aria-hidden="true"
+        >
+          {showcase.heroSprites.map((layer) => {
+            const sp = getSpriteSources(work.slug, layer.id);
+            return (
+              <div
+                class={`work-hero-sprite slot-${layer.slot}${layer.hideOnNarrow ? " hide-narrow" : ""}`}
+              >
+                <div
+                  class="work-hero-sprite-inner"
+                  data-parallax-depth={layer.depth}
+                  style={`--depth: ${layer.depth};`}
+                >
+                  <img
+                    src={sp.webp}
+                    alt={layer.alt}
+                    width={sp.width}
+                    height={sp.height}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
-      <h1 class="work-hero-title">{work.title}</h1>
-      <p class="work-hero-en">{work.englishTitle}</p>
-    </div>
-  </div>
 
-  <div class="work-sheet">
-    <article
-      class="container-reading"
-      data-dossier-accent-dark={work.accentDark}
-      data-dossier-accent-light={work.accentLight}
-    >
-      <div class="work-lead-actions">
-        <div class="bookmark-banner" data-bookmark-banner={work.slug}>
+      <div class="work-hero-fade" aria-hidden="true"></div>
+
+      <div class="work-hero-title-wrap">
+        <div class="work-hero-title-inner">
+          {work.ribbonLabel && (
+            <span class={`work-hero-badge${work.ribbonTone === "slate" ? " is-slate" : ""}`}>
+              {work.ribbonLabel}
+            </span>
+          )}
+          <h1 class="work-hero-title">{work.title}</h1>
+          <p class="work-hero-en">{work.englishTitle}</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Opening Action Stage (Above the Fold) -->
+    <section class="work-opening" aria-label="开始阅读">
+      <div class="container-showcase is-narrow">
+        <div class="bookmark-banner is-showcase" data-bookmark-banner={work.slug}>
           <span data-bookmark-text></span>
           {work.playUrl && (
-            <a href={work.subpath ?? work.playUrl} class="dossier-ref-link inline-touch-link">
+            <a href={work.subpath ?? work.playUrl} class="showcase-inline-link">
               继续阅读 →<span class="sr-only">：{work.title}</span>
             </a>
           )}
         </div>
 
-        <div class="plate-actions">
+        <div class="work-cta-row">
           {work.playUrl ? (
-            <a class="btn-primary" href={work.subpath ?? work.playUrl}>
+            <a class="btn-cinema" href={work.subpath ?? work.playUrl}>
               <span>
                 开始在线阅读<span class="sr-only">：{work.title}</span>
               </span>
-              <span class="btn-icon-ring" aria-hidden="true">
+              <span class="btn-cinema-ring" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -138,147 +180,498 @@ const specRows: Array<[string, string]> = [
               </span>
             </a>
           ) : (
-            <span class="btn-secondary" aria-disabled="true">
+            <span class="btn-cinema-disabled" aria-disabled="true">
               编纂打磨中 · 暂未开放
             </span>
           )}
         </div>
 
-        <p class="work-quick-meta">{quickMeta}</p>
+        <p class="work-quick-meta is-showcase">{quickMeta}</p>
+        <p class="work-tagline">{showcase.tagline}</p>
       </div>
+    </section>
 
-      <section class="work-story-lead" aria-label="无剧透引子">
-        <blockquote class="work-epigraph">{work.epigraph}</blockquote>
-        {work.synopsisParagraphs.map((para) => <p>{para}</p>)}
-      </section>
-
-      <section class="prose-block" aria-labelledby="chapters-heading">
-        <h2 id="chapters-heading">分幕索引（无剧透）</h2>
-        <ol class="chapter-index-list">
-          {work.chapters.map((ch) => (
-            <li>
-              <span class="chapter-index-title">{ch.number} · {ch.title}</span>
-              <span class="chapter-index-era">{ch.era}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="prose-block" aria-labelledby="provenance-heading">
-        <h2 id="provenance-heading">原型出处与虚实边界</h2>
-        <ul>
-          {work.provenanceNotes.map((note) => <li>{note}</li>)}
-        </ul>
-      </section>
-
-      <section class="prose-block" aria-labelledby="specs-heading">
-        <h2 id="specs-heading">作品档案规格</h2>
-        <div tabindex="0" role="region" aria-labelledby="work-spec-caption" class="table-wrapper">
-          <table class="data-table">
-            <caption id="work-spec-caption">
-              {work.title} 核心规格参数（更新于 {work.dateModified}）
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">项目</th>
-                <th scope="col">说明</th>
-              </tr>
-            </thead>
-            <tbody>
-              {specRows.map(([key, value]) => (
-                <tr>
-                  <th scope="row">{key}</th>
-                  <td>{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <!-- 3. Silent Looping Gameplay Reel (Published Works) -->
+    {showcase.reel && (
+      <section class="work-reel-section" aria-label={showcase.reel.ariaLabel}>
+        <div class="container-showcase">
+          <div class="work-reel-frame">
+            <video
+              class="work-reel-video"
+              data-showcase-reel
+              loop
+              muted
+              playsinline
+              preload="none"
+              width="1920"
+              height="1080"
+              poster={showcase.reel.posterWebp}
+              aria-label={showcase.reel.ariaLabel}
+            >
+              <source src={showcase.reel.mp4Src} type="video/mp4" />
+            </video>
+            <button
+              type="button"
+              class="reel-toggle-btn"
+              data-reel-toggle
+              aria-label="播放实机预览"
+            >
+              <svg
+                class="icon-play"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+              </svg>
+              <svg
+                class="icon-pause"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z" />
+              </svg>
+            </button>
+          </div>
+          <p class="work-reel-caption">{showcase.reel.caption}</p>
         </div>
       </section>
+    )}
 
-      <section class="prose-block" aria-labelledby="craft-heading">
-        <h2 id="craft-heading">制作与体验特色</h2>
-        <ul>
-          {work.craftNotes.map((note) => <li>{note}</li>)}
-        </ul>
-      </section>
+    <!-- 4. Alternating Visual Story Beats -->
+    <section class="work-beats" aria-label="故事片段">
+      <div class="container-showcase">
+        {showcase.beats.map((beat) => {
+          const primary = getBeatStillSources(work.slug, beat.firstId ?? beat.id);
+          const secondary =
+            beat.layout === "diptych" && beat.secondId
+              ? getBeatStillSources(work.slug, beat.secondId)
+              : null;
 
-      <section class="prose-block" aria-labelledby="work-faq-heading">
-        <h2 id="work-faq-heading">常见问题</h2>
-        <div class="faq-list">
-          {work.faqs.map((item, idx) => (
-            <details class="faq-item" open={idx === 0}>
-              <summary>
-                <span>{item.question}</span>
-                <span class="faq-plus" aria-hidden="true">+</span>
-              </summary>
-              <p class="faq-answer">{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+          if (beat.layout === "diptych" && secondary) {
+            return (
+              <div class="story-beat is-diptych">
+                <div class="diptych-grid">
+                  <figure class="beat-figure">
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset={primary.avifSrcset}
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                      />
+                      <source
+                        type="image/webp"
+                        srcset={primary.webpSrcset}
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                      />
+                      <img
+                        src={primary.fallback}
+                        alt={beat.alt}
+                        width="1080"
+                        height="608"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  </figure>
+                  <figure class="beat-figure">
+                    <picture>
+                      <source
+                        type="image/avif"
+                        srcset={secondary.avifSrcset}
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                      />
+                      <source
+                        type="image/webp"
+                        srcset={secondary.webpSrcset}
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                      />
+                      <img
+                        src={secondary.fallback}
+                        alt={beat.secondAlt ?? ""}
+                        width="1080"
+                        height="608"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  </figure>
+                </div>
+                <div class="beat-copy is-centered">
+                  <span class="beat-eyebrow">{beat.eyebrow}</span>
+                  <h2 class="beat-title">{beat.title}</h2>
+                  {beat.copy.map((line) => <p>{line}</p>)}
+                </div>
+              </div>
+            );
+          }
 
-      {work.references.length > 0 && (
-        <section class="prose-block" aria-labelledby="refs-heading">
-          <h2 id="refs-heading">相关参考与署名</h2>
-          <ul class="ref-list">
-            {work.references.map((ref) => (
-              <li>
-                <a class="dossier-ref-link" href={ref.url} target="_blank" rel="noopener noreferrer">
-                  {ref.label}
-                </a>
-                <span>— {ref.note}</span>
-              </li>
-            ))}
+          return (
+            <div class={`story-beat is-${beat.layout}`}>
+              <figure class="beat-figure">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcset={primary.avifSrcset}
+                    sizes="(min-width: 768px) 62vw, 100vw"
+                  />
+                  <source
+                    type="image/webp"
+                    srcset={primary.webpSrcset}
+                    sizes="(min-width: 768px) 62vw, 100vw"
+                  />
+                  <img
+                    src={primary.fallback}
+                    alt={beat.alt}
+                    width="1080"
+                    height="608"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </figure>
+              <div class="beat-copy">
+                <span class="beat-eyebrow">{beat.eyebrow}</span>
+                <h2 class="beat-title">{beat.title}</h2>
+                {beat.copy.map((line) => <p>{line}</p>)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 5. Full-Bleed Character Roster Band -->
+    {showcase.roster && showcase.roster.length > 0 && (
+      <section class="work-roster-band" aria-labelledby="roster-heading">
+        <div class="work-roster-glow" aria-hidden="true"></div>
+        <div class="container-showcase">
+          <div class="roster-header">
+            <h2 id="roster-heading" class="roster-title">{showcase.rosterTitle}</h2>
+            {showcase.rosterSubtitle && (
+              <p class="roster-subtitle">{showcase.rosterSubtitle}</p>
+            )}
+          </div>
+          <ul class={`roster-grid is-count-${rosterCount}`}>
+            {showcase.roster.map((member) => {
+              const sp = getSpriteSources(work.slug, member.id);
+              return (
+                <li class="roster-item">
+                  <div class="roster-portrait">
+                    <img
+                      src={sp.webp}
+                      alt={`${member.name}，${member.role}`}
+                      width={sp.width}
+                      height={sp.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <span class="roster-name">{member.name}</span>
+                  <span class="roster-role">{member.role}</span>
+                </li>
+              );
+            })}
           </ul>
-        </section>
-      )}
+        </div>
+      </section>
+    )}
 
-      <p style="margin: 1.5rem 0 0;">
-        <a class="dossier-ref-link standalone-link" href={work.markdownPath}>
-          查看本页纯 Markdown 镜像 →<span class="sr-only">：{work.title}</span>
-        </a>
-      </p>
+    <!-- 6. Minimalist Soundtrack Preview Strip -->
+    {showcase.audioPreview && (
+      <section class="work-audio-section" aria-label="原声主题试听">
+        <div class="container-showcase is-narrow">
+          <div class="work-audio-strip" data-audio-player>
+            <audio
+              preload="none"
+              src={showcase.audioPreview.src}
+              data-audio-el
+            ></audio>
+            <button
+              type="button"
+              class="audio-toggle-btn"
+              data-audio-toggle
+              aria-label="试听原声主题"
+            >
+              <svg
+                class="icon-play"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+              </svg>
+              <svg
+                class="icon-pause"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z" />
+              </svg>
+            </button>
+            <div class="audio-meta">
+              <div class="audio-title-row">
+                <span class="audio-title">{showcase.audioPreview.title}</span>
+                <span class="audio-time" data-audio-time>
+                  0:00 / {showcase.audioPreview.durationLabel}
+                </span>
+              </div>
+              <div class="audio-progress-track" aria-hidden="true">
+                <div class="audio-progress-fill" data-audio-progress></div>
+              </div>
+              <span class="audio-credit">{showcase.audioPreview.credit}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
 
-      <nav class="sibling-nav" aria-label="相邻作品导航">
-        {prevWork ? (
-          <a class="sibling-card is-prev" href={prevWork.dossierPath}>
-            <span class="sibling-label">← 上一部</span>
-            <span class="sibling-title">{prevWork.title}</span>
-          </a>
-        ) : (
-          <a class="sibling-card is-prev" href="/">
-            <span class="sibling-label">← 作品集</span>
-            <span class="sibling-title">{SITE_META.name}</span>
-          </a>
+    <!-- 7. Closing CTA, Quiet Boundary Note & Sibling Nav -->
+    <section class="work-closing" aria-label="结语与导航">
+      <div class="container-showcase is-narrow">
+        {work.playUrl && (
+          <div class="work-cta-row">
+            <a class="btn-cinema" href={work.subpath ?? work.playUrl}>
+              <span>
+                开始在线阅读<span class="sr-only">：{work.title}</span>
+              </span>
+              <span class="btn-cinema-ring" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </span>
+            </a>
+          </div>
         )}
 
-        {nextWork ? (
-          <a class="sibling-card is-next" href={nextWork.dossierPath}>
-            <span class="sibling-label">下一部 →</span>
-            <span class="sibling-title">{nextWork.title}</span>
+        <p class="work-boundary-note">{showcase.footerBoundaryNote}</p>
+
+        <p class="work-archive-link-wrap">
+          <a class="showcase-archive-link" href={work.markdownPath}>
+            完整规格与文字档案 (Markdown) →<span class="sr-only">：{work.title}</span>
           </a>
-        ) : (
-          <a class="sibling-card is-next" href="/about/">
-            <span class="sibling-label">关于 →</span>
-            <span class="sibling-title">关于 Lyra</span>
-          </a>
-        )}
-      </nav>
-    </article>
-  </div>
+        </p>
+
+        <nav class="sibling-nav is-showcase" aria-label="相邻作品导航">
+          {prevWork ? (
+            <a class="sibling-card is-prev" href={prevWork.dossierPath}>
+              <span class="sibling-label">← 上一部</span>
+              <span class="sibling-title">
+                {splitSiblingTitle(prevWork.title).map((part) => (
+                  <span class="sibling-title-part">{part}</span>
+                ))}
+              </span>
+            </a>
+          ) : (
+            <a class="sibling-card is-prev" href="/">
+              <span class="sibling-label">← 作品集</span>
+              <span class="sibling-title">{SITE_META.name}</span>
+            </a>
+          )}
+
+          {nextWork ? (
+            <a class="sibling-card is-next" href={nextWork.dossierPath}>
+              <span class="sibling-label">下一部 →</span>
+              <span class="sibling-title">
+                {splitSiblingTitle(nextWork.title).map((part) => (
+                  <span class="sibling-title-part">{part}</span>
+                ))}
+              </span>
+            </a>
+          ) : (
+            <a class="sibling-card is-next" href="/about/">
+              <span class="sibling-label">关于 →</span>
+              <span class="sibling-title">关于 Lyra</span>
+            </a>
+          )}
+        </nav>
+      </div>
+    </section>
+  </article>
 
   <script>
-    const article = document.querySelector<HTMLElement>("[data-dossier-accent-dark]");
-    function syncDossierAccent() {
-      if (!article) return;
-      const isDark = document.documentElement.dataset.theme === "dark";
-      const accent = isDark
-        ? article.dataset.dossierAccentDark || "#e07a6d"
-        : article.dataset.dossierAccentLight || "#972f26";
-      document.documentElement.style.setProperty("--work-accent", accent);
+    const supportsScrollTimeline =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // 1. Parallax fallback ONLY when native CSS Scroll-Driven Animations are unsupported
+    if (!supportsScrollTimeline && !reducedMotionQuery.matches) {
+      const hero = document.querySelector<HTMLElement>(".work-parallax-hero");
+      const layers = [...document.querySelectorAll<HTMLElement>("[data-parallax-depth]")];
+      const bgLayer = document.querySelector<HTMLElement>(".work-hero-bg-img");
+      if (hero) {
+        let ticking = false;
+        const updateParallax = () => {
+          ticking = false;
+          const rect = hero.getBoundingClientRect();
+          const travel = Math.max(0, Math.min(1, (60 - rect.top) / Math.max(1, rect.height)));
+          if (bgLayer) {
+            bgLayer.style.transform = `scale(1.04) translate3d(0, ${(travel * 46).toFixed(1)}px, 0)`;
+          }
+          for (const layer of layers) {
+            const depth = Number.parseFloat(layer.dataset.parallaxDepth || "0.3");
+            const shift = travel * depth * 120;
+            layer.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+          }
+        };
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateParallax);
+          }
+        };
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              window.addEventListener("scroll", onScroll, { passive: true });
+              updateParallax();
+            } else {
+              window.removeEventListener("scroll", onScroll);
+            }
+          },
+          { threshold: 0 }
+        );
+        io.observe(hero);
+      }
+
+      // 2. Beat & section reveal fallback
+      const revealTargets = document.querySelectorAll<HTMLElement>(
+        ".story-beat, .work-reel-section, .work-roster-band"
+      );
+      if (revealTargets.length > 0) {
+        const revealObserver = new IntersectionObserver(
+          (entries, obs) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                obs.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
+        );
+        revealTargets.forEach((el) => revealObserver.observe(el));
+      }
     }
-    syncDossierAccent();
-    window.addEventListener("lyra:theme-change", syncDossierAccent);
+
+    // 3. Gameplay Reel smart viewport playback + WCAG 2.2.2 Pause/Play control
+    const reel = document.querySelector<HTMLVideoElement>("[data-showcase-reel]");
+    const reelBtn = document.querySelector<HTMLButtonElement>("[data-reel-toggle]");
+    if (reel && reelBtn) {
+      let userPaused = reducedMotionQuery.matches;
+      let inView = false;
+
+      const syncReelUi = () => {
+        const isPlaying = !reel.paused;
+        reelBtn.classList.toggle("is-playing", isPlaying);
+        reelBtn.setAttribute("aria-label", isPlaying ? "暂停实机预览" : "播放实机预览");
+      };
+
+      reel.addEventListener("play", syncReelUi);
+      reel.addEventListener("pause", syncReelUi);
+      syncReelUi();
+
+      reelBtn.addEventListener("click", () => {
+        if (reel.paused) {
+          userPaused = false;
+          reel.play().catch(() => syncReelUi());
+        } else {
+          userPaused = true;
+          reel.pause();
+        }
+      });
+
+      const startReelObserver = () => {
+        const reelObserver = new IntersectionObserver(
+          (entries) => {
+            inView = entries.some((e) => e.isIntersecting);
+            if (inView && !userPaused && !document.hidden) {
+              reel.play().catch(() => syncReelUi());
+            } else if (!inView && !reel.paused) {
+              reel.pause();
+            }
+          },
+          { rootMargin: "0px", threshold: 0.35 }
+        );
+        reelObserver.observe(reel);
+      };
+
+      if (document.readyState === "complete") {
+        window.setTimeout(startReelObserver, 350);
+      } else {
+        window.addEventListener("load", () => window.setTimeout(startReelObserver, 350), {
+          once: true,
+        });
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && !reel.paused) {
+          reel.pause();
+        } else if (!document.hidden && inView && !userPaused) {
+          reel.play().catch(() => syncReelUi());
+        }
+      });
+    }
+
+    // 4. Minimalist Soundtrack Preview Controller
+    const audioWrap = document.querySelector<HTMLElement>("[data-audio-player]");
+    if (audioWrap) {
+      const audioEl = audioWrap.querySelector<HTMLAudioElement>("[data-audio-el]");
+      const toggleBtn = audioWrap.querySelector<HTMLButtonElement>("[data-audio-toggle]");
+      const progressFill = audioWrap.querySelector<HTMLElement>("[data-audio-progress]");
+      const timeLabel = audioWrap.querySelector<HTMLElement>("[data-audio-time]");
+
+      if (audioEl && toggleBtn) {
+        const formatSec = (s: number) => {
+          const safe = Number.isFinite(s) && s >= 0 ? Math.floor(s) : 0;
+          const m = Math.floor(safe / 60);
+          const rem = safe % 60;
+          return `${m}:${String(rem).padStart(2, "0")}`;
+        };
+        const totalFallback = (timeLabel?.textContent || "0:00 / 0:20").split("/")[1]?.trim() || "0:20";
+
+        const syncAudioUi = () => {
+          const isPlaying = !audioEl.paused;
+          toggleBtn.classList.toggle("is-playing", isPlaying);
+          toggleBtn.setAttribute("aria-label", isPlaying ? "暂停原声试听" : "试听原声主题");
+        };
+
+        toggleBtn.addEventListener("click", () => {
+          if (audioEl.paused) {
+            audioEl.play().catch(() => syncAudioUi());
+          } else {
+            audioEl.pause();
+          }
+        });
+
+        audioEl.addEventListener("play", syncAudioUi);
+        audioEl.addEventListener("pause", syncAudioUi);
+        audioEl.addEventListener("timeupdate", () => {
+          const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 20;
+          const pct = Math.max(0, Math.min(100, (audioEl.currentTime / dur) * 100));
+          if (progressFill) progressFill.style.transform = `scaleX(${pct / 100})`;
+          if (timeLabel) timeLabel.textContent = `${formatSec(audioEl.currentTime)} / ${dur > 0 ? formatSec(dur) : totalFallback}`;
+        });
+        audioEl.addEventListener("ended", () => {
+          if (progressFill) progressFill.style.transform = "scaleX(0)";
+          if (timeLabel) timeLabel.textContent = `0:00 / ${totalFallback}`;
+          syncAudioUi();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && !audioEl.paused) audioEl.pause();
+        });
+      }
+    }
   </script>
 </BaseLayout>

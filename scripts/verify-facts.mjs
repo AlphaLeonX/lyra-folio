@@ -50,9 +50,40 @@ const requiredArtifacts = [
   "fonts/lyra-serif-home.woff2",
   "fonts/lyra-serif-regular.woff2",
   "fonts/lyra-serif-bold.woff2",
+  "media/redline-2011-reel.mp4",
+  "media/redline-2011-poster.webp",
+  "media/redline-2011-poster.avif",
+  "media/redline-2011-preview.mp3",
+  "media/fireworks-1999-reel.mp4",
+  "media/fireworks-1999-poster.webp",
+  "media/fireworks-1999-poster.avif",
+  "media/still-2008-reel.mp4",
+  "media/still-2008-poster.webp",
+  "media/still-2008-poster.avif",
+  "media/still-2008-preview.mp3",
 ];
 for (const rel of requiredArtifacts) {
   assert(fs.existsSync(path.join(DIST_DIR, rel)), `artifact exists: dist/${rel}`);
+}
+
+// 1b. Showcase media size budgets
+for (const reelRel of [
+  "media/redline-2011-reel.mp4",
+  "media/fireworks-1999-reel.mp4",
+  "media/still-2008-reel.mp4",
+]) {
+  const full = path.join(DIST_DIR, reelRel);
+  if (fs.existsSync(full)) {
+    const size = fs.statSync(full).size;
+    assert(size <= 5.0 * 1024 * 1024, `reel size <= 5.0MB: ${reelRel} (${(size / 1024).toFixed(1)}KB)`);
+  }
+}
+for (const audioRel of ["media/redline-2011-preview.mp3", "media/still-2008-preview.mp3"]) {
+  const full = path.join(DIST_DIR, audioRel);
+  if (fs.existsSync(full)) {
+    const size = fs.statSync(full).size;
+    assert(size <= 250 * 1024, `audio preview <= 250KB: ${audioRel} (${(size / 1024).toFixed(1)}KB)`);
+  }
 }
 
 // 2. Font size caps (home tier <= 45 KB, inner tiers <= 160 KB)
@@ -160,11 +191,26 @@ for (const file of htmlFiles) {
     try {
       const parsed = JSON.parse(m[1]);
       assert(parsed["@context"] === "https://schema.org" && Array.isArray(parsed["@graph"]), `valid @graph schema in ${rel}`);
+      if (rel.startsWith("works/")) {
+        const hasFaq = parsed["@graph"].some((node) => node["@type"] === "FAQPage");
+        assert(!hasFaq, `no hidden FAQPage JSON-LD in ${rel}`);
+      } else if (rel === "about/index.html") {
+        const hasFaq = parsed["@graph"].some((node) => node["@type"] === "FAQPage");
+        assert(hasFaq, "about/index.html retains FAQPage JSON-LD");
+      }
       jsonLdCount++;
     } catch (err) {
       assert(false, `valid JSON-LD parse in ${rel}`, String(err));
     }
   }
+}
+
+// 6b. Markdown mirrors retain full specs & FAQs for AI retrieval
+for (const slug of ["redline-2011", "fireworks-1999", "still-2008", "morse-2009"]) {
+  const mdPath = path.join(DIST_DIR, "works", `${slug}.md`);
+  const md = fs.readFileSync(mdPath, "utf8");
+  assert(md.includes("## 作品档案规格"), `markdown mirror keeps specs: works/${slug}.md`);
+  assert(md.includes("## 常见问题"), `markdown mirror keeps FAQs: works/${slug}.md`);
 }
 
 // 7. Validate llms.txt strict structure (1 H1, blockquote immediately after, H2 sections)
