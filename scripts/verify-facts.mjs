@@ -47,6 +47,7 @@ const requiredArtifacts = [
   "og-cover.jpg",
   "favicon.svg",
   "manifest.webmanifest",
+  "fonts/lyra-serif-home.woff2",
   "fonts/lyra-serif-regular.woff2",
   "fonts/lyra-serif-bold.woff2",
 ];
@@ -54,12 +55,16 @@ for (const rel of requiredArtifacts) {
   assert(fs.existsSync(path.join(DIST_DIR, rel)), `artifact exists: dist/${rel}`);
 }
 
-// 2. Font size <= 160 KB
-for (const fontName of ["lyra-serif-regular.woff2", "lyra-serif-bold.woff2"]) {
+// 2. Font size caps (home tier <= 45 KB, inner tiers <= 160 KB)
+for (const [fontName, capBytes] of [
+  ["lyra-serif-home.woff2", 45 * 1024],
+  ["lyra-serif-regular.woff2", 160 * 1024],
+  ["lyra-serif-bold.woff2", 160 * 1024],
+]) {
   const full = path.join(DIST_DIR, "fonts", fontName);
   if (fs.existsSync(full)) {
     const size = fs.statSync(full).size;
-    assert(size <= 160 * 1024, `font size <= 160KB: ${fontName} (${(size / 1024).toFixed(1)}KB)`);
+    assert(size <= capBytes, `font size <= ${(capBytes / 1024).toFixed(0)}KB: ${fontName} (${(size / 1024).toFixed(1)}KB)`);
   }
 }
 

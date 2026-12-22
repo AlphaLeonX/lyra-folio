@@ -5,6 +5,7 @@ import { getCoverSources } from "../lib/media";
 import { buildHomeJsonLd } from "../lib/schema";
 
 const jsonLd = buildHomeJsonLd();
+const firstCoverSources = getCoverSources(WORKS[0].slug);
 ---
 
 <BaseLayout
@@ -16,19 +17,31 @@ const jsonLd = buildHomeJsonLd();
   activeNav="home"
   pageKind="home"
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/avif"
+    imagesrcset={firstCoverSources.avifSrcset}
+    imagesizes="100vw"
+    fetchpriority="high"
+  />
+
   <h1 class="sr-only">{SITE_META.name} — {SITE_META.tagline}</h1>
 
   <section class="story-stack" aria-label="Lyra 互动视觉小说作品集">
     {WORKS.map((work, index) => {
       const coverSources = getCoverSources(work.slug);
+      const isHero = index === 0;
+      const isSecond = index === 1;
       return (
         <article class="story-card-stage">
-          <div class="story-card" data-flip-card data-card-index={index}>
-            <a
-              class="story-card-link"
-              href={work.dossierPath}
-              aria-label={`${work.title} — ${work.cardSubtitle}`}
-            >
+          <div
+            class={`story-card${isHero ? " is-hero is-flipped" : ""}`}
+            data-flip-card={isHero ? undefined : ""}
+            data-card-index={index}
+          >
+            <a class="story-card-link" href={work.dossierPath}>
               <picture class="story-card-media">
                 <source type="image/avif" srcset={coverSources.avifSrcset} sizes="100vw" />
                 <source type="image/webp" srcset={coverSources.webpSrcset} sizes="100vw" />
@@ -39,9 +52,9 @@ const jsonLd = buildHomeJsonLd();
                   alt={work.coverAlt}
                   width="1600"
                   height="900"
-                  decoding={index < 2 ? "sync" : "async"}
-                  fetchpriority={index === 0 ? "high" : undefined}
-                  loading={index < 2 ? undefined : "lazy"}
+                  decoding={isHero ? "sync" : "async"}
+                  fetchpriority={isHero ? "high" : isSecond ? undefined : "low"}
+                  loading={isHero || isSecond ? undefined : "lazy"}
                 />
               </picture>
 
@@ -114,7 +127,7 @@ const jsonLd = buildHomeJsonLd();
         cards.forEach((card) => {
           const rect = card.getBoundingClientRect();
           if (rect.top < vh + 24) {
-            const delay = Math.min(staggerCount * 220 + 40, 550);
+            const delay = Math.min(180 + staggerCount * 180, 480);
             staggerCount++;
             flipCard(card, delay);
           } else if (observer) {

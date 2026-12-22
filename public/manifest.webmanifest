@@ -1,7 +1,7 @@
 {
-  "name": "Lyra · 天琴座互动视觉小说档案馆",
+  "name": "Lyra · 天琴座",
   "short_name": "Lyra 天琴座",
-  "description": "中文互联网年代切片与免费免安装网页互动视觉小说作品集。",
+  "description": "独立互动视觉小说作品集，免费免安装浏览器即读。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

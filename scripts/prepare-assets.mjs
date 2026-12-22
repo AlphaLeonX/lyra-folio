@@ -59,7 +59,7 @@ async function generateCoversAndOgs() {
       const webpOut = path.join(COVERS_DIR, `${item.slug}-${tier.label}.webp`);
       await sharp(item.coverSrc)
         .resize(tier.width, tier.height, { fit: "cover", position: "attention" })
-        .webp({ quality: tier.width <= 640 ? 78 : 82, effort: 5 })
+        .webp({ quality: tier.width <= 640 ? 76 : 78, effort: 6 })
         .toFile(webpOut);
       sizeLog.push(`${tier.label}.webp=${(fs.statSync(webpOut).size / 1024).toFixed(0)}KB`);
 
@@ -68,7 +68,7 @@ async function generateCoversAndOgs() {
         try {
           await sharp(item.coverSrc)
             .resize(tier.width, tier.height, { fit: "cover", position: "attention" })
-            .avif({ quality: tier.width <= 640 ? 52 : 56, effort: 4 })
+            .avif({ quality: tier.width <= 640 ? 44 : tier.width <= 960 ? 46 : 48, effort: 6 })
             .toFile(avifOut);
           sizeLog.push(`${tier.label}.avif=${(fs.statSync(avifOut).size / 1024).toFixed(0)}KB`);
         } catch (err) {
@@ -134,17 +134,17 @@ async function generateCollectionOg() {
   <text x="1104" y="79" text-anchor="end" fill="#a9a49a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="3">1999—2026 · 03 VOLUMES</text>
 
   <text x="600" y="218" text-anchor="middle" fill="#f2efe9" font-family="Songti SC, STSong, Georgia, serif" font-size="68" font-weight="600" letter-spacing="10">LYRA · 天琴座</text>
-  <text x="600" y="274" text-anchor="middle" fill="#d9c6a3" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="23" letter-spacing="5">中文互联网年代切片与互动视觉小说档案馆</text>
-  <text x="600" y="314" text-anchor="middle" fill="#7f796f" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="2">lyra.yaology.com · FREE IN-BROWSER · LOCAL-FIRST ARCHIVE</text>
+  <text x="600" y="274" text-anchor="middle" fill="#d9c6a3" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="23" letter-spacing="5">免费网页互动视觉小说作品集</text>
+  <text x="600" y="314" text-anchor="middle" fill="#7f796f" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="2">lyra.yaology.com · FREE IN-BROWSER · LOCAL-FIRST</text>
 
   <!-- Double-bezel frames for the three published works -->
   <rect x="${startX - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(226,168,87,0.35)" stroke-width="1"/>
   <rect x="${startX + thumbW + gap - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(217,155,82,0.30)" stroke-width="1"/>
   <rect x="${startX + (thumbW + gap) * 2 - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(198,40,40,0.45)" stroke-width="1"/>
 
-  <text x="${startX}" y="${thumbY + thumbH + 28}" fill="#8e887d" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">VOL.01 · 1999</text>
-  <text x="${startX + thumbW + gap}" y="${thumbY + thumbH + 28}" fill="#8e887d" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">VOL.02 · 2008</text>
-  <text x="${startX + (thumbW + gap) * 2}" y="${thumbY + thumbH + 28}" fill="#b86b66" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">VOL.04 · 2011</text>
+  <text x="${startX}" y="${thumbY + thumbH + 28}" fill="#8e887d" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">1999</text>
+  <text x="${startX + thumbW + gap}" y="${thumbY + thumbH + 28}" fill="#8e887d" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">2008</text>
+  <text x="${startX + (thumbW + gap) * 2}" y="${thumbY + thumbH + 28}" fill="#b86b66" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">2011</text>
 </svg>`);
 
   const outPath = path.join(PUBLIC_DIR, "og-cover.jpg");
@@ -182,9 +182,9 @@ async function generateIconsAndManifest() {
   await sharp(svgBuf).resize(512, 512).png().toFile(path.join(PUBLIC_DIR, "icon-512.png"));
 
   const manifest = {
-    name: "Lyra · 天琴座互动视觉小说档案馆",
+    name: "Lyra · 天琴座",
     short_name: "Lyra 天琴座",
-    description: "中文互联网年代切片与免费免安装网页互动视觉小说作品集。",
+    description: "独立互动视觉小说作品集，免费免安装浏览器即读。",
     start_url: "/",
     scope: "/",
     display: "standalone",

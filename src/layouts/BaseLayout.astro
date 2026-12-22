@@ -91,9 +91,10 @@ const isHome = pageKind === "home";
     <meta name="author" content={SITE_META.publisher} />
 
     <link rel="canonical" href={canonicalUrl} />
+    <slot name="head" />
     <link
       rel="preload"
-      href="/fonts/lyra-serif-regular.woff2"
+      href="/fonts/lyra-serif-home.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -126,7 +127,6 @@ const isHome = pageKind === "home";
     <meta name="twitter:image" content={fullOgImage} />
 
     {jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
-    <slot name="head" />
   </head>
   <body data-page={pageKind} data-active-nav={activeNav}>
     <a class="skip-link" href="#main-content">跳至正文</a>

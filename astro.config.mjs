@@ -6,6 +6,7 @@ export default defineConfig({
   trailingSlash: "ignore",
   build: {
     format: "directory",
+    inlineStylesheets: "always",
   },
   compressHTML: true,
 });

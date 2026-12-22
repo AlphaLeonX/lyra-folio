@@ -26,6 +26,7 @@ const isDrafting = work.status === "drafting";
 const isLatest = work.ribbonLabel === "最新上线";
 const jsonLd = buildWorkJsonLd(work);
 const coverSources = getCoverSources(work.slug);
+const quickMeta = `${work.metrics.chaptersCount} 幕 · ${work.metrics.readingTime} · ${isDrafting ? "编纂中" : "免费免安装 · 本地存档"}`;
 
 const specRows: Array<[string, string]> = [
   ["故事年代", work.era],
@@ -61,6 +62,16 @@ const specRows: Array<[string, string]> = [
   activeNav="works"
   pageKind="work"
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/avif"
+    imagesrcset={coverSources.avifSrcset}
+    imagesizes="100vw"
+    fetchpriority="high"
+  />
+
   <div class="work-fixed-banner" aria-hidden="true">
     <picture class="work-banner-media">
       <source type="image/avif" srcset={coverSources.avifSrcset} sizes="100vw" />
@@ -133,8 +144,32 @@ const specRows: Array<[string, string]> = [
           )}
         </div>
 
-        <p class="answer-first-box">{work.answerFirstSummary}</p>
+        <p class="work-quick-meta">{quickMeta}</p>
       </div>
+
+      <section class="work-story-lead" aria-label="无剧透引子">
+        <blockquote class="work-epigraph">{work.epigraph}</blockquote>
+        {work.synopsisParagraphs.map((para) => <p>{para}</p>)}
+      </section>
+
+      <section class="prose-block" aria-labelledby="chapters-heading">
+        <h2 id="chapters-heading">分幕索引（无剧透）</h2>
+        <ol class="chapter-index-list">
+          {work.chapters.map((ch) => (
+            <li>
+              <span class="chapter-index-title">{ch.number} · {ch.title}</span>
+              <span class="chapter-index-era">{ch.era}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="prose-block" aria-labelledby="provenance-heading">
+        <h2 id="provenance-heading">原型出处与虚实边界</h2>
+        <ul>
+          {work.provenanceNotes.map((note) => <li>{note}</li>)}
+        </ul>
+      </section>
 
       <section class="prose-block" aria-labelledby="specs-heading">
         <h2 id="specs-heading">作品档案规格</h2>
@@ -159,31 +194,6 @@ const specRows: Array<[string, string]> = [
             </tbody>
           </table>
         </div>
-      </section>
-
-      <section class="prose-block" aria-labelledby="synopsis-heading">
-        <h2 id="synopsis-heading">无剧透内容梗概</h2>
-        <p class="plate-epigraph">{work.epigraph}</p>
-        {work.synopsisParagraphs.map((para) => <p>{para}</p>)}
-      </section>
-
-      <section class="prose-block" aria-labelledby="chapters-heading">
-        <h2 id="chapters-heading">分幕索引（无剧透）</h2>
-        <ol class="chapter-index-list">
-          {work.chapters.map((ch) => (
-            <li>
-              <span class="chapter-index-title">{ch.number} · {ch.title}</span>
-              <span class="chapter-index-era">{ch.era}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="prose-block" aria-labelledby="provenance-heading">
-        <h2 id="provenance-heading">原型出处与虚实边界</h2>
-        <ul>
-          {work.provenanceNotes.map((note) => <li>{note}</li>)}
-        </ul>
       </section>
 
       <section class="prose-block" aria-labelledby="craft-heading">
@@ -232,25 +242,25 @@ const specRows: Array<[string, string]> = [
 
       <nav class="sibling-nav" aria-label="相邻作品导航">
         {prevWork ? (
-          <a class="sibling-card" href={prevWork.dossierPath}>
+          <a class="sibling-card is-prev" href={prevWork.dossierPath}>
             <span class="sibling-label">← 上一部</span>
             <span class="sibling-title">{prevWork.title}</span>
           </a>
         ) : (
-          <a class="sibling-card" href="/">
-            <span class="sibling-label">← 返回作品集</span>
+          <a class="sibling-card is-prev" href="/">
+            <span class="sibling-label">← 作品集</span>
             <span class="sibling-title">{SITE_META.name}</span>
           </a>
         )}
 
         {nextWork ? (
-          <a class="sibling-card" href={nextWork.dossierPath}>
+          <a class="sibling-card is-next" href={nextWork.dossierPath}>
             <span class="sibling-label">下一部 →</span>
             <span class="sibling-title">{nextWork.title}</span>
           </a>
         ) : (
-          <a class="sibling-card" href="/about/">
-            <span class="sibling-label">创作原则与开放索引 →</span>
+          <a class="sibling-card is-next" href="/about/">
+            <span class="sibling-label">关于 →</span>
             <span class="sibling-title">关于 Lyra</span>
           </a>
         )}

@@ -275,6 +275,20 @@ try {
       "Lyra Serif webfont loaded",
       JSON.stringify(loadedFonts)
     );
+    const homeFontReqs = await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .map((e) => e.name)
+        .filter((n) => n.includes("/fonts/"))
+        .map((n) => new URL(n).pathname)
+    );
+    assert(
+      homeFontReqs.includes("/fonts/lyra-serif-home.woff2") &&
+        !homeFontReqs.includes("/fonts/lyra-serif-regular.woff2") &&
+        !homeFontReqs.includes("/fonts/lyra-serif-bold.woff2"),
+      "1440x900 homepage downloads ONLY lyra-serif-home.woff2",
+      JSON.stringify(homeFontReqs)
+    );
 
     const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     assert(bodyBg === "rgb(0, 0, 0)", "homepage canvas is pure cinema black #000", bodyBg);
@@ -290,7 +304,7 @@ try {
 
     await scrollRevealAll(page);
     const cardStates = await page.evaluate(() =>
-      [...document.querySelectorAll("[data-flip-card]")].map((el) => ({
+      [...document.querySelectorAll(".story-card")].map((el) => ({
         flipped: el.classList.contains("is-flipped"),
         opacity: getComputedStyle(el).opacity,
       }))
@@ -390,7 +404,7 @@ try {
     await page.goto(baseUrl + "/", { waitUntil: "networkidle" });
     await page.waitForTimeout(100);
     const opacities = await page.evaluate(() =>
-      [...document.querySelectorAll("[data-flip-card]")].map((el) => getComputedStyle(el).opacity)
+      [...document.querySelectorAll(".story-card")].map((el) => getComputedStyle(el).opacity)
     );
     assert(
       opacities.length === 4 && opacities.every((o) => o === "1"),
@@ -443,6 +457,20 @@ try {
     assert(m.smallTargets.length === 0, "390x844 home zero small targets (<44px)", JSON.stringify(m.smallTargets));
     assert(m.closePairs.length === 0, "390x844 home zero cramped targets (<8px)", JSON.stringify(m.closePairs));
     assert(m.tinyTexts.length === 0, "390x844 home zero tiny texts (<12px)", JSON.stringify(m.tinyTexts));
+    const mHomeFonts = await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .map((e) => e.name)
+        .filter((n) => n.includes("/fonts/"))
+        .map((n) => new URL(n).pathname)
+    );
+    assert(
+      mHomeFonts.includes("/fonts/lyra-serif-home.woff2") &&
+        !mHomeFonts.includes("/fonts/lyra-serif-regular.woff2") &&
+        !mHomeFonts.includes("/fonts/lyra-serif-bold.woff2"),
+      "390x844 homepage downloads ONLY lyra-serif-home.woff2",
+      JSON.stringify(mHomeFonts)
+    );
 
     await scrollRevealAll(page);
     const brokenImgs = await page.evaluate(() =>
@@ -472,6 +500,60 @@ try {
     assert(dm.tinyTexts.length === 0, "390x844 work zero tiny texts (<12px)", JSON.stringify(dm.tinyTexts));
     assert(dm.crushedCaptions.length === 0, "390x844 work zero crushed captions (<200px)", JSON.stringify(dm.crushedCaptions));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "mobile-390-work.png") });
+
+    // Mobile sibling-nav single-row & 2-line overflow stress check on /works/still-2008/
+    await page.goto(baseUrl + "/works/still-2008/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator(".sibling-nav").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    const sibCheck = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll(".sibling-nav .sibling-card")];
+      const prev = cards[0]?.getBoundingClientRect();
+      const next = cards[1]?.getBoundingClientRect();
+      const titleEl = cards[1]?.querySelector(".sibling-title");
+      const origText = titleEl?.textContent ?? "";
+      const overflowBefore = document.documentElement.scrollWidth > window.innerWidth + 1;
+      if (titleEl) titleEl.textContent = "这是一个用来测试超长标题两行省略截断效果的三十字以上书名样本";
+      const stressedRect = titleEl?.getBoundingClientRect();
+      const lineH = titleEl ? parseFloat(getComputedStyle(titleEl).lineHeight) : 0;
+      const overflowStressed = document.documentElement.scrollWidth > window.innerWidth + 1;
+      if (titleEl) titleEl.textContent = origText;
+      return {
+        count: cards.length,
+        prevTop: prev ? Math.round(prev.top) : null,
+        nextTop: next ? Math.round(next.top) : null,
+        prevRight: prev ? Math.round(prev.right) : null,
+        nextLeft: next ? Math.round(next.left) : null,
+        prevH: prev ? Math.round(prev.height) : 0,
+        nextH: next ? Math.round(next.height) : 0,
+        overflowBefore,
+        overflowStressed,
+        stressedH: stressedRect ? Math.round(stressedRect.height) : 0,
+        maxTwoLinesH: Math.ceil(lineH * 2.2),
+      };
+    });
+    assert(sibCheck.count === 2, "390x844 sibling nav renders 2 cards", JSON.stringify(sibCheck));
+    assert(
+      sibCheck.prevTop !== null &&
+        sibCheck.nextTop !== null &&
+        Math.abs(sibCheck.prevTop - sibCheck.nextTop) <= 1 &&
+        sibCheck.prevRight + 8 <= sibCheck.nextLeft,
+      "390x844 sibling nav sits on single row with >=8px gap",
+      JSON.stringify(sibCheck)
+    );
+    assert(
+      Math.abs(sibCheck.prevH - sibCheck.nextH) <= 1 && sibCheck.prevH >= 56,
+      "390x844 sibling nav cards equal height >=56px",
+      JSON.stringify(sibCheck)
+    );
+    assert(
+      !sibCheck.overflowBefore &&
+        !sibCheck.overflowStressed &&
+        sibCheck.stressedH <= sibCheck.maxTwoLinesH,
+      "390x844 sibling nav clamps 30+ char title to <=2 lines with zero overflow",
+      JSON.stringify(sibCheck)
+    );
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "mobile-390-sibling-nav.png") });
 
     // Mobile about page /about/
     await page.goto(baseUrl + "/about/", { waitUntil: "networkidle" });
@@ -549,7 +631,7 @@ try {
     await ctx.close();
   }
 
-  // 6. Verify all 11 screenshots exist
+  // 6. Verify all 12 screenshots exist
   for (const name of [
     "desktop-home-top.png",
     "desktop-home-full.png",
@@ -559,6 +641,7 @@ try {
     "mobile-390-fold.png",
     "mobile-390-full.png",
     "mobile-390-work.png",
+    "mobile-390-sibling-nav.png",
     "mobile-390-about.png",
     "mobile-375-fold.png",
     "mobile-844-landscape.png",
@@ -578,5 +661,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `[verify:site] PASS (${checks} checks passed, 11 screenshots saved to ${SCREENSHOT_DIR})`
+  `[verify:site] PASS (${checks} checks passed, 12 screenshots saved to ${SCREENSHOT_DIR})`
 );
