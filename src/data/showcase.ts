@@ -101,7 +101,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         depth: 0.42,
       },
     ],
-    tagline: "一场失控的善意谎言，与十五年的回旋镖。",
+    tagline: "一场失控的善意谎言，与十五年后的回旋镖。",
     reel: {
       mp4Src: "/media/redline-2011-reel.mp4",
       posterWebp: "/media/redline-2011-poster.webp",
@@ -115,7 +115,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "01 · 2011.03 广州",
         title: "一帖沉海",
         copy: [
-          "岭南回南天阴雨未停。在城中村网吧幽蓝的屏幕前，走投无路的母亲敲下求助帖，几天过去，帖子沉在无人问津的角落。",
+          "岭南回南天阴雨未停。走投无路的母亲发起求助帖，几天过去，帖子沉在无人问津的角落。",
         ],
         alt: "2011 年城中村昏暗网吧里坐在旧显示器前的母亲林秀兰",
         layout: "right",
@@ -125,7 +125,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "02 · 同一晚",
         title: "棋盘上的推手",
         copy: [
-          "几公里外的出租屋里，小版主陆金川盯着发白的 CRT 显示器。既然安静地求救没人听见，他打算亲手造一场让全城停步的风暴。",
+          "几公里外的出租屋里，小版主陆金川盯着发白的显示器沉思。既然安静地求救没人听见，他打算亲手造一场让全城停步的风暴。",
         ],
         alt: "出租屋书桌前盯着发白 CRT 显示器推演方案的陆金川",
         layout: "left",
@@ -135,7 +135,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "03 · 雨中一公里",
         title: "春寒里的对峙",
         copy: [
-          "广州大道中细雨绵绵，纸媒记者周宁在购书中心外拦住去路，递出一张写满疑问的便签。善意与欺骗，从这一刻起再难划清界线。",
+          "善意与欺骗，从这一刻起再难划清界线。",
         ],
         alt: "雨天购书中心外记者周宁向陆金川递出写满疑问的便签",
         layout: "right",
@@ -145,7 +145,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "04 · 2011—2026",
         title: "十五年的回旋镖",
         copy: [
-          "从广州街头的一公里，到九年后桂东南雨夜的旧门楣。横跨十五年的多重视角叙事，不替任何一方辩护，也不替任何人定罪。",
+          "横跨十五年的多重视角叙事，不替谁辩护，也不给谁定罪。",
         ],
         alt: "细雨中广州大道中抱着襁褓跪行求援的林秀兰与路人双腿",
         firstId: "avenue",
@@ -155,7 +155,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       },
     ],
     rosterTitle: "风暴里的四双眼睛",
-    rosterSubtitle: "同一场舆论，在每个人眼里都是不同的账本。",
+    rosterSubtitle: "同一件事，不同的视角。",
     roster: [
       { id: "lin_padded_weary", name: "林秀兰", role: "求助母亲" },
       { id: "lu_2011_tense", name: "陆金川", role: "论坛版主" },
@@ -294,7 +294,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "01 · 2004 夏末",
         title: "夕阳里的楼梯口",
         copy: [
-          "那时候是傍晚，夕阳照在她脸上。",
+          "那会儿正是傍晚，夕阳斜斜照在她脸上，看上去还挺不错。",
         ],
         alt: "夕阳映照下的重庆老居民楼楼梯转角处微笑的她",
         layout: "right",
@@ -324,7 +324,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "04 · 2006 夏",
         title: "03 年红色球衣",
         copy: [
-          "她还很得意的对我说，我的魅力是不是很大啊。",
+          "她很得意的对我说，我的魅力是不是很大啊。",
         ],
         alt: "夏日操场边穿着红色曼联球衣站在身旁的女孩",
         layout: "left",
