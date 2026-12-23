@@ -106,7 +106,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       mp4Src: "/media/redline-2011-reel.mp4",
       posterWebp: "/media/redline-2011-poster.webp",
       posterAvif: "/media/redline-2011-poster.avif",
-      caption: "实机画面节选 · 免费免安装，浏览器打开即读",
+      caption: "实机画面节选 · 免安装，浏览器打开即读",
       ariaLabel: "二零一一·红字与春寒 实机画面预览",
     },
     beats: [
@@ -254,7 +254,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       { id: "candy_cool_smile", name: "糖果", role: "省城同学" },
     ],
     footerBoundaryNote:
-      "非商业致敬改编自经典网络长文《高中最疯狂的事情》 · 浏览器 Web Audio 实时合成配乐",
+      "非商业致敬改编自经典网络长文《高中最疯狂的事情》",
   },
   "still-2008": {
     theme: {
@@ -280,12 +280,12 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         depth: 0.36,
       },
     ],
-    tagline: "从 2004 年重庆夏末到 2008 年五月，一段记了七年的回忆。",
+    tagline: "我一直以为 7 年了，已经够久了，有些事情应该会淡忘了，只是每当我开始回忆我还是会很难受，有些事情它一直都在。",
     reel: {
       mp4Src: "/media/still-2008-reel.mp4",
       posterWebp: "/media/still-2008-poster.webp",
       posterAvif: "/media/still-2008-poster.avif",
-      caption: "实机画面节选 · 含十件时代信物收集与双时空回望",
+      caption: "实机画面节选 · 含时代信物收集与双时空回望",
       ariaLabel: "七年了，我还是很想你 实机画面预览",
     },
     beats: [
@@ -294,7 +294,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "01 · 2004 夏末",
         title: "夕阳里的楼梯口",
         copy: [
-          "2015 年深夜无人的办公室里，一段压在心底七年的往事被重新敲下。时间倒流回重庆老楼转角，晚霞正好落在她身上。",
+          "那时候是傍晚，夕阳照在她脸上。",
         ],
         alt: "夕阳映照下的重庆老居民楼楼梯转角处微笑的她",
         layout: "right",
@@ -304,7 +304,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "02 · 2005 秋雨",
         title: "输液室里的《夜曲》",
         copy: [
-          "发烧输液那晚的走廊很静，窗外下着重庆的细雨。她轻靠过来，把分出来的一只耳塞递到你耳边。",
+          "我搬了个凳子坐她旁边，怕她无聊，和她一起听我的MP3。",
         ],
         alt: "雨夜医院输液室里两人共用一副 MP3 耳机静静靠坐",
         layout: "left",
@@ -314,9 +314,9 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "03 · 2005 冬",
         title: "周二斑马线",
         copy: [
-          "下班提着刚买的菜站在街头，红灯跳绿的那一秒，她顺手挽住你的手臂。没有惊天动地的誓言，只有记了七年的寻常黄昏。",
+          "她突然两只手挽住了我的右手。世界上幸福的人到处有，终于也算有了我一个。",
         ],
-        alt: "黄昏街头提着塑料袋穿过斑马线时她挽住他的手臂",
+        alt: "黄昏街头提着塑料袋穿过斑马线时她挽住他的手臂，她脸上有笑容，很幸福的笑容。",
         layout: "right",
       },
       {
@@ -324,18 +324,18 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "04 · 2006 夏",
         title: "03 年红色球衣",
         copy: [
-          "一件曼联球衣、十件留着温度的时代信物。本作坚持单一既定终点，不架空改写失去，只让回忆里的每一寸细节更清晰。",
+          "她还很得意的对我说，我的魅力是不是很大啊。",
         ],
         alt: "夏日操场边穿着红色曼联球衣站在身旁的女孩",
         layout: "left",
       },
     ],
     rosterTitle: "旧帖里走出来的人",
-    rosterSubtitle: "按原帖克制留白，女主角全程只称作「她」。",
+    rosterSubtitle: "按原帖克制留白。",
     roster: [
-      { id: "her_2005_autumn_smile", name: "她", role: "重庆故人" },
+      { id: "her_2005_autumn_smile", name: "她", role: "她" },
       { id: "laoda_casual_bro", name: "老大", role: "重庆室友" },
-      { id: "chen_football_grin", name: "阿陈", role: "球场老友" },
+      { id: "chen_football_grin", name: "小陈", role: "球场老友" },
     ],
     audioPreview: {
       src: "/media/still-2008-preview.mp3",
@@ -344,7 +344,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       durationLabel: "0:20",
     },
     footerBoundaryNote:
-      "忠于 2015 年 5 月百度贴吧·曼联吧「衫玔」原帖改编 · 配乐 PeriTune (CC BY 4.0) / BGMer",
+      "忠于 2015 年 5 月百度贴吧·曼联吧「衫玔」原帖改编",
   },
   "morse-2009": {
     theme: {
