@@ -125,7 +125,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "02 · 同一晚",
         title: "棋盘 & 推手",
         copy: [
-          "几公里外的出租屋里，小版主陆金川盯着发白的显示器沉思。既然安静地求救没人听见，他打算亲手造一场让全城停步的风暴。",
+          "几公里外的出租屋里，小版主陆金川盯着发白的显示器。既然规规矩矩发帖没人看，他打算换个法子，把全城的目光拉过来。",
         ],
         alt: "出租屋书桌前盯着发白 CRT 显示器推演方案的陆金川",
         layout: "left",
@@ -200,7 +200,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       mp4Src: "/media/fireworks-1999-reel.mp4",
       posterWebp: "/media/fireworks-1999-poster.webp",
       posterAvif: "/media/fireworks-1999-poster.avif",
-      caption: "实机画面节选 · 内置 201 电话卡与千禧年代微交互",
+      caption: "实机画面节选 · 含 201 电话卡、BP 机等旧物件互动",
       ariaLabel: "一九九九·六点整的烟花 实机画面预览",
     },
     beats: [
@@ -239,14 +239,14 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "04 · 1999—2004",
         title: "三百公里与绿皮车",
         copy: [
-          "高考后的站台、公用电话亭里的 201 卡、爱华磁带随身听与七条遗憾岔路。在每一次诚恳的选择里，亲手走完这段青春长路。",
+          "高考完坐绿皮车去了三百公里外的省城。排队打 201 电话卡的寒风、爱华随身听，还有那几条一念之差的岔路。",
         ],
         alt: "站台边绿皮火车车窗探出身挥手告别的白菜",
         layout: "left",
       },
     ],
     rosterTitle: "千禧年前后的老面孔",
-    rosterSubtitle: "高三校服、省城宿舍与旧站台，陪你走过横跨几年的春夏秋冬。",
+    rosterSubtitle: "高三教室、十二人宿舍和旧站台里遇见过的人。",
     roster: [
       { id: "baicai_uniform_smile", name: "白菜", role: "邻桌女孩" },
       { id: "teacher_lin_autumn_warm", name: "林老师", role: "高三班主任" },
@@ -285,7 +285,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       mp4Src: "/media/still-2008-reel.mp4",
       posterWebp: "/media/still-2008-poster.webp",
       posterAvif: "/media/still-2008-poster.avif",
-      caption: "实机画面节选 · 含时代信物收集与双时空回望",
+      caption: "实机画面节选 · 含 10 件旧物收集与原帖对照",
       ariaLabel: "七年了，我还是很想你 实机画面预览",
     },
     beats: [
@@ -363,14 +363,14 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
     heroBackdropKind: "cover",
     heroBackdropFocal: "54% 38%",
     heroSprites: [],
-    tagline: "腊月廿八凌晨四点十二分的一条求助帖，与二十点整前素昧平生的十六小时接力。",
+    tagline: "“求救，我已经快想爆了。”——2009 年腊月廿八凌晨四点十二分，密码吧多了一条求助帖。",
     beats: [
       {
         id: "snow_phone",
         eyebrow: "01 · 2009.01.23 04:12",
         title: "腊月廿八的雪夜",
         copy: [
-          "除夕前夕，百度贴吧·密码吧多了一条求救帖。发帖人攥着一串无法用常规方法破译的电码，而对方只给了当晚二十点整的期限。",
+          "腊月廿八凌晨，楼主在密码吧发了条求救帖：手里有一串怎么都解不开的电码，对方只给了当晚八点的期限。",
         ],
         alt: "2009 年雪夜街头低头看着直板手机屏幕的少年",
         layout: "right",
@@ -380,7 +380,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "02 · 编纂打磨中",
         title: "十六小时的陌生人接力",
         copy: [
-          "一盏台灯、一本草稿、一台旧直板机与五层亲手拆解的拟物道具。为保护未读体验，全部中间推演与谜底严格保密，敬请期待上线。",
+          "从早上到傍晚的十六个小时里，素不相识的吧友一楼接一楼帮他找线索、试解法。为保留拆谜的乐趣，这里先不写推演过程和谜底，打磨完后开放。",
         ],
         alt: "温暖台灯光下摊开的草稿笔记本、手表与直板手机",
         layout: "left",
