@@ -124,13 +124,19 @@ const SEED_SAVES = {
     endingReached: false,
   }),
   redline_2011_auto_v1: JSON.stringify({ chapterId: "ch02" }),
+  morse_2009_save_v2: JSON.stringify({
+    currentAct: "act2",
+    unlockedCgs: ["cg01", "cg02"],
+    unlockedEndings: [],
+    afterStoryUnlocked: false,
+  }),
 };
 
 const WORK_PAGES = [
+  { slug: "morse-2009", fileTag: "morse", hasReel: true, hasSprites: true, hasRoster: false, hasAudio: false },
   { slug: "redline-2011", fileTag: "redline", hasReel: true, hasSprites: true, hasRoster: true, hasAudio: true },
   { slug: "fireworks-1999", fileTag: "fireworks", hasReel: true, hasSprites: true, hasRoster: true, hasAudio: false },
   { slug: "still-2008", fileTag: "still", hasReel: true, hasSprites: true, hasRoster: true, hasAudio: true },
-  { slug: "morse-2009", fileTag: "morse", hasReel: false, hasSprites: false, hasRoster: false, hasAudio: false },
 ];
 
 async function collectMetrics(page) {
@@ -487,6 +493,14 @@ try {
         await page.waitForTimeout(200);
         await page.screenshot({
           path: path.join(SCREENSHOT_DIR, "desktop-work-still-full.png"),
+          fullPage: true,
+        });
+      }
+      if (wp.slug === "morse-2009") {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(200);
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "desktop-work-morse-full.png"),
           fullPage: true,
         });
       }

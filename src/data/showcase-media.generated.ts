@@ -12,4 +12,5 @@ export const SPRITE_DIMS: Record<string, { width: number; height: number }> = {
   "still-2008/her_2005_autumn_smile": { width: 376, height: 960 },
   "still-2008/laoda_casual_bro": { width: 511, height: 960 },
   "still-2008/chen_football_grin": { width: 505, height: 960 },
+  "morse-2009/her_gentle": { width: 614, height: 960 },
 };

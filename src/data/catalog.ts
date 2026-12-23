@@ -24,7 +24,7 @@ export interface ReferenceLink {
 }
 
 export interface BookmarkSchema {
-  kind: "fireworks-1999" | "still-2008" | "redline-2011";
+  kind: "fireworks-1999" | "still-2008" | "morse-2009" | "redline-2011";
   keys: readonly string[];
   totalChapters: number;
   totalCgs: number;
@@ -97,19 +97,117 @@ export const SITE_META = {
   publisherUrl: "https://yaology.com",
   eraSpan: "1999—2026",
   language: "zh-CN",
-  publishedCount: 3,
+  publishedCount: 4,
   totalCatalogCount: 4,
-  lastUpdated: "2026-12-22",
+  lastUpdated: "2026-12-23",
   ogImage: "https://lyra.yaology.com/og-cover.jpg",
 } as const;
 
 export const WORKS: readonly WorkEntry[] = [
   {
+    vol: "VOL.03",
+    year: 2009,
+    slug: "morse-2009",
+    status: "published",
+    badgeLabel: "最新卷",
+    title: "二零零九·二十点整的真相",
+    shortTitle: "二十点整的真相",
+    englishTitle: "Truth at 20:00, 2009",
+    subpath: "/morse-2009/",
+    playUrl: "https://lyra.yaology.com/morse-2009/",
+    dossierPath: "/works/morse-2009/",
+    dossierUrl: "https://lyra.yaology.com/works/morse-2009/",
+    markdownPath: "/works/morse-2009.md",
+    markdownUrl: "https://lyra.yaology.com/works/morse-2009.md",
+    coverImage: "/images/covers/morse-2009.webp",
+    coverAlt: "冬夜台灯下伏案对照笔记本与草稿纸解谜的少年背侧插画",
+    ogImage: "https://lyra.yaology.com/images/og/morse-2009.jpg",
+    era: "2009.01.23",
+    temporalCoverage: "2009-01-23/2009-01-27",
+    genreTag: "贴吧实录 · 五层解谜",
+    genreSchema: ["Interactive Fiction", "Puzzle", "Visual Novel"],
+    accentDark: "#7CA3C8",
+    accentLight: "#3B6285",
+    cardSubtitle: "“求救，我已经快想爆了。”",
+    coverFocal: "52% 38%",
+    ribbonLabel: "最新上线",
+    ribbonTone: "crimson",
+    epigraph:
+      "“求救，我已经快想爆了。”——2009 年腊月廿八凌晨四点十二分，密码吧多了一条求助帖。",
+    sourceBasis:
+      "改编自 2009 年 1 月 23 日百度贴吧·密码吧真实帖《求救，我已经快想爆了。》",
+    answerFirstSummary:
+      "《二零零九·二十点整的真相（Truth at 20:00, 2009）》是 Lyra（天琴座）最新上线的免费网页互动解谜视觉小说，改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》。全作以 2009 年 Windows XP 桌面与拟物道具还原从凌晨 04:12 到晚上 20:00 的十六小时接力破译，含 6 幕、5 张关键情绪 CG、5 张剧场背景与 4 张角色立绘，设 1 个真结局与 2 个隐藏分支结局，免费免安装、进度本地保存。",
+    synopsisParagraphs: [
+      "2009 年腊月廿八凌晨四点，一名男生在百度贴吧·密码吧发出求助：他收到了一串怎么都解不开的电码，而对方只给了当天晚上二十点整的期限。",
+      "从早上的第一条回复到傍晚的几轮走偏，素不相识的吧友一楼接一楼地帮忙试错、顺着线索往下查，一直接力到晚上八点。为保留未读体验，本档案页不剧透具体解法和谜底。",
+    ],
+    provenanceNotes: [
+      "依据 2009 年 1 月 23 日百度贴吧·密码吧原帖与 Wayback 2009-02-07 快照整理，站内档案馆收录 270 条原帖楼层并保留历史网名；依据 394 楼本人澄清，片翌天使系热心网友，并非女方本人。",
+      "真实原帖楼层原文保留不作润色，原创补白部分（QQ 对话、通话与反向视角草稿本）均克制呈现并与史实明确区分。",
+      "遵循 Lyra 反剧透原则，本档案与所有机器可读索引均不提前泄露各层中间密文与最终明文。",
+    ],
+    craftNotes: [
+      "桌面端采用 2009 Windows XP 夜间桌面四窗联动（贴吧浏览器、密码精灵、QQ 2009 与线索手记），手机端采用底部四标签复古终端壳。",
+      "内置自由摘录猜想试跑台与阶梯式提示机制，每层只要求完成一次核心规则顿悟，避免因重复查表卡住故事体验。",
+      "配备纯 Web Audio 合成的 4 段情景配乐与复古桌面/电报/九宫格音效；通关后解锁 60 秒反向视角、《她的草稿本》、270 楼原帖存档与可分享的 2026 五层加密信笺工坊。",
+    ],
+    metrics: {
+      chaptersCount: 6,
+      cgCount: 5,
+      bgCount: 5,
+      cgNote: "5 张关键情绪 CG / 5 张剧场背景",
+      endingsSummary: "1 个真结局 + 2 个隐藏分支结局",
+      audioSummary: "纯 Web Audio 合成 4 段情景配乐 + 复古桌面/电报/九宫格音效",
+      readingTime: "约 20—30 分钟",
+      unlockableSummary: "通关解锁 60 秒反向视角、《她的草稿本》、270 楼原帖存档与 2026 加密信笺工坊",
+    },
+    chapters: [
+      { number: "序幕", title: "凌晨四点十二分的求助帖", era: "01:00 – 04:30" },
+      { number: "第一幕", title: "上午的旁敲侧击", era: "09:56 – 14:25" },
+      { number: "第二幕", title: "午后接力与关键提示", era: "14:39 – 17:38" },
+      { number: "第三幕", title: "傍晚的迷雾与低谷", era: "17:39 – 18:45" },
+      { number: "第四幕", title: "二十点整前的倒计时", era: "18:48 – 20:02" },
+      { number: "终幕", title: "四天后的回音", era: "20:03 – 01.27" },
+    ],
+    faqs: [
+      {
+        question: "《二零零九·二十点整的真相》现在可以玩了吗？",
+        answer:
+          "已经正式上线，可通过 https://lyra.yaology.com/morse-2009/ 免费免安装打开游玩，支持桌面与移动端浏览器，进度本地保存。",
+      },
+      {
+        question: "这部作品有真实原型吗？",
+        answer:
+          "有。作品改编自 2009 年 1 月 23 日百度贴吧·密码吧真实帖子《求救，我已经快想爆了。》，严格依据一手原帖时间线整理，并将真实楼层与克制的心理补白明确区分。",
+      },
+      {
+        question: "这里为什么不写出五层密码的答案？",
+        answer:
+          "本作的核心体验之一是跟着当年吧友的思路亲手层层拆解谜题。为避免破坏未来读者的解谜乐趣，Lyra 的网页档案与 Markdown 索引均严格隐藏各层中间解与最终明文。",
+      },
+    ],
+    references: [
+      {
+        label: "关于 Lyra",
+        url: "https://lyra.yaology.com/about/",
+        note: "了解 Lyra 的创作原则与虚实边界",
+      },
+    ],
+    datePublished: "2026-12-23",
+    dateModified: "2026-12-23",
+    bookmark: {
+      kind: "morse-2009",
+      keys: ["morse_2009_save_v2", "morse_2009_save_v1"],
+      totalChapters: 6,
+      totalCgs: 5,
+    },
+  },
+  {
     vol: "VOL.04",
     year: 2011,
     slug: "redline-2011",
     status: "published",
-    badgeLabel: "最新卷",
     title: "二零一一·红字与春寒",
     shortTitle: "红字与春寒",
     englishTitle: "The Red Notice, 2011",
@@ -130,14 +228,12 @@ export const WORKS: readonly WorkEntry[] = [
     accentLight: "#A32020",
     cardSubtitle: "一场失控的善意谎言，与十五年后的回旋镖。",
     coverFocal: "50% 56%",
-    ribbonLabel: "最新上线",
-    ribbonTone: "crimson",
     epigraph:
       "一场失控的善意谎言，与十五年后的回旋镖。不替谁辩护，也不给谁定罪。",
     sourceBasis:
       "取材自 2011—2025 年间广州公共舆论与基层纪实真实事件（全量化名与戏剧化处理）",
     answerFirstSummary:
-      "《二零一一·红字与春寒（The Red Notice, 2011）》是 Lyra（天琴座）最新上线的免费网页互动纪实视觉小说，取材自 2011 年广州一起引起广泛争议的网络求助策划事件及其后十五年的舆论回旋镖，人物、平台与部分场景均作化名与戏剧化处理。全作跨度 2011 至 2026 年，含 6 幕与尾声、8 张正式剧情 CG（画廊另收 4 张定妆锚点）、17 张背景与 7 个年代界面互动，支持手机与桌面浏览器直接阅读。",
+      "《二零一一·红字与春寒（The Red Notice, 2011）》是 Lyra（天琴座）上线的免费网页互动纪实视觉小说，取材自 2011 年广州一起引起广泛争议的网络求助策划事件及其后十五年的舆论回旋镖，人物、平台与部分场景均作化名与戏剧化处理。全作跨度 2011 至 2026 年，含 6 幕与尾声、8 张正式剧情 CG（画廊另收 4 张定妆锚点）、17 张背景与 7 个年代界面互动，支持手机与桌面浏览器直接阅读。",
     synopsisParagraphs: [
       "2011 年三月，广州回南天阴雨绵绵。来打工的母亲林秀兰为了给孩子凑手术费四处碰壁，网上发的求助帖没人理；城中村的小版主陆金川（「金川游侠」）提议策划一场街头跪行来引来关注，报社记者周宁和普通捐款人陈默也先后被卷了进来。",
       "一纸论坛红字公告把内情掀开后，骗局和救人同时摆在了所有人面前。九年后，改名陆金水的他在广西老家拍农村视频、说自己只拍真实，还是躲不开当年的旧账。十五年过去，这件事依然没有简单的对错。本作不替谁辩护，也不给谁定罪。",
@@ -445,104 +541,13 @@ export const WORKS: readonly WorkEntry[] = [
       totalProps: 10,
     },
   },
-  {
-    vol: "VOL.03",
-    year: 2009,
-    slug: "morse-2009",
-    status: "drafting",
-    badgeLabel: "编纂中",
-    title: "二零零九·二十点整的真相",
-    shortTitle: "二十点整的真相",
-    englishTitle: "Truth at 20:00, 2009",
-    subpath: null,
-    playUrl: null,
-    dossierPath: "/works/morse-2009/",
-    dossierUrl: "https://lyra.yaology.com/works/morse-2009/",
-    markdownPath: "/works/morse-2009.md",
-    markdownUrl: "https://lyra.yaology.com/works/morse-2009.md",
-    coverImage: "/images/covers/morse-2009.webp",
-    coverAlt: "冬夜台灯下伏案对照笔记本与草稿纸解谜的少年背侧插画",
-    ogImage: "https://lyra.yaology.com/images/og/morse-2009.jpg",
-    era: "2009.01.23",
-    temporalCoverage: "2009-01-23/2009-01-27",
-    genreTag: "贴吧实录 · 五层解谜",
-    genreSchema: ["Interactive Fiction", "Puzzle", "Visual Novel"],
-    accentDark: "#7CA3C8",
-    accentLight: "#3B6285",
-    cardSubtitle: "“求救，我已经快想爆了。”",
-    coverFocal: "52% 38%",
-    ribbonLabel: "编纂中",
-    ribbonTone: "slate",
-    epigraph:
-      "“求救，我已经快想爆了。”——2009 年腊月廿八凌晨四点十二分，密码吧多了一条求助帖。",
-    sourceBasis:
-      "改编自 2009 年 1 月 23 日百度贴吧·密码吧真实帖《求救，我已经快想爆了。》",
-    answerFirstSummary:
-      "《二零零九·二十点整的真相》是 Lyra（天琴座）正在编纂打磨中的作品（暂未开放游玩）。本作改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》，以 2009 年 Windows XP 桌面与拟物道具为形态，还原当天从凌晨 04:12 发帖求助到晚上 20:00 截止前，陌生吧友接力十六小时拆解五层密码的真实经过。",
-    synopsisParagraphs: [
-      "2009 年腊月廿八凌晨四点，一名男生在百度贴吧·密码吧发出求助：他收到了一串怎么都解不开的电码，而对方只给了当天晚上二十点整的期限。",
-      "从早上的第一条回复到傍晚的几轮走偏，素不相识的吧友一楼接一楼地帮忙试错、顺着线索往下查，一直接力到晚上八点。为保留未读体验，本档案页不剧透具体解法和谜底。",
-    ],
-    provenanceNotes: [
-      "依据 2009 年 1 月 23 日百度贴吧·密码吧真实帖子时间线整理，保留核心真实楼层与历史网名，并在片尾规划《虚实考据与致敬说明》明确虚实边界。",
-      "本作品目前处于打磨编纂阶段，尚未接入公开在线游玩子路径，待交互细节与跨端验收完成后正式发布。",
-      "遵循 Lyra 反剧透原则，本档案与所有机器可读索引均不提前泄露谜题最终明文。",
-    ],
-    craftNotes: [
-      "规划桌面端采用电影质感 2009 Windows XP 夜间桌面四窗联动（贴吧浏览器、物理拟物解密台、聊天对话窗与线索手记），手机端采用底部四标签复古终端壳。",
-      "规划配备 5 件可亲手操作的拟物解密道具，并提供阶梯式“向吧友求助”提示机制，确保不因解谜门槛卡住故事体验。",
-      "规划采用纯 Web Audio 复古音效与 4 张 16:9 复古日系水彩胶片风情绪 CG。",
-    ],
-    metrics: {
-      chaptersCount: 6,
-      cgCount: 4,
-      cgNote: "规划 4 张关键情绪 CG",
-      endingsSummary: "规划 3 结局（编纂打磨中）",
-      audioSummary: "规划纯 Web Audio 复古桌面与电报/九宫格拟物音效",
-      readingTime: "规划约 20—30 分钟",
-      unlockableSummary: "规划通关后解锁《虚实考据与致敬说明》及原帖楼层档案",
-    },
-    chapters: [
-      { number: "序幕", title: "凌晨四点十二分的求助帖", era: "01:00 – 04:30" },
-      { number: "第一幕", title: "上午的旁敲侧击", era: "09:56 – 14:25" },
-      { number: "第二幕", title: "午后接力与关键提示", era: "14:39 – 17:38" },
-      { number: "第三幕", title: "傍晚的迷雾与低谷", era: "17:39 – 18:45" },
-      { number: "第四幕", title: "二十点整前的倒计时", era: "18:48 – 20:02" },
-      { number: "终幕", title: "四天后的回音", era: "20:03 – 01.27" },
-    ],
-    faqs: [
-      {
-        question: "《二零零九·二十点整的真相》现在可以玩了吗？",
-        answer:
-          "暂未开放线上游玩。本作目前处于编纂与打磨阶段（WIP），待桌面与移动端交互、音效及 Canopus 质量门禁全部通过后，将在 Lyra 根域下开放正式子路径。",
-      },
-      {
-        question: "这部作品有真实原型吗？",
-        answer:
-          "有。作品改编自 2009 年 1 月 23 日百度贴吧·密码吧真实帖子《求救，我已经快想爆了。》，严格依据一手原帖时间线整理，并将真实楼层与克制的心理补白明确区分。",
-      },
-      {
-        question: "这里为什么不写出五层密码的答案？",
-        answer:
-          "本作的核心体验之一是跟着当年吧友的思路亲手层层拆解谜题。为避免破坏未来读者的解谜乐趣，Lyra 的网页档案与 Markdown 索引均严格隐藏各层中间解与最终明文。",
-      },
-    ],
-    references: [
-      {
-        label: "关于 Lyra",
-        url: "https://lyra.yaology.com/about/",
-        note: "了解 Lyra 的创作原则与虚实边界",
-      },
-    ],
-    dateModified: "2026-12-08",
-  },
 ];
 
 export const HOME_FAQS: readonly FaqEntry[] = [
   {
     question: "Lyra（天琴座）是什么项目？",
     answer:
-      "Lyra（天琴座）是 Yaology 下的独立互动视觉小说作品集，收录取材于早年网络帖子与真实公共事件的免费免安装网页故事书。目前已上线 3 部作品（《二零一一·红字与春寒》《一九九九·六点整的烟花》《七年了，我还是很想你》），另有 1 部解谜作品（《二零零九·二十点整的真相》）正在打磨中。",
+      "Lyra（天琴座）是 Yaology 下的独立互动视觉小说作品集，收录取材于早年网络帖子与真实公共事件的免费免安装网页故事书。目前已上线 4 部作品（《二零零九·二十点整的真相》《一九九九·六点整的烟花》《七年了，我还是很想你》《二零一一·红字与春寒》）。",
   },
   {
     question: "阅读这些互动小说需要下载 App、付费或注册吗？",

@@ -360,33 +360,67 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       ctaInk: "#0f1722",
       rosterGlow: "rgba(127, 176, 221, 0.18)",
     },
-    heroBackdropKind: "cover",
-    heroBackdropFocal: "54% 38%",
-    heroSprites: [],
+    heroBackdropKind: "custom",
+    heroBackdropFocal: "50% 45%",
+    heroSprites: [
+      {
+        id: "her_gentle",
+        alt: "穿着驼色毛呢大衣围着米色围巾微笑的她",
+        slot: "center-right",
+        depth: 0.36,
+      },
+    ],
     tagline: "“求救，我已经快想爆了。”——2009 年腊月廿八凌晨四点十二分，密码吧多了一条求助帖。",
+    reel: {
+      mp4Src: "/media/morse-2009-reel.mp4",
+      posterWebp: "/media/morse-2009-poster.webp",
+      posterAvif: "/media/morse-2009-poster.avif",
+      caption: "实机画面节选 · 含 2009 XP 桌面贴吧与拟物解密台互动",
+      ariaLabel: "二零零九·二十点整的真相 实机画面预览",
+    },
     beats: [
       {
-        id: "snow_phone",
+        id: "dawn_desk",
         eyebrow: "01 · 2009.01.23 04:12",
-        title: "腊月廿八的雪夜",
+        title: "凌晨四点的求助帖",
         copy: [
-          "腊月廿八凌晨，楼主在密码吧发了条求救帖：手里有一串怎么都解不开的电码，对方只给了当晚八点的期限。",
+          "速溶咖啡早凉透了，稿纸撕废了四张。楼道里静得只听见机箱风扇嗡嗡转，他在密码吧敲下《求救，我已经快想爆了。》。",
+        ],
+        alt: "冬夜台灯下伏案对着笔记本与草稿纸思考的少年背侧插画",
+        layout: "right",
+      },
+      {
+        id: "snow_phone",
+        eyebrow: "02 · 19:53 雪夜街边",
+        title: "捧着直板机倒数八点",
+        copy: [
+          "腊月廿八晚上雪还在飘。从早到晚十六个小时里，素不相识的吧友一楼接一楼帮他找线索、试解法。",
         ],
         alt: "2009 年雪夜街头低头看着直板手机屏幕的少年",
+        layout: "left",
+      },
+      {
+        id: "snow_call",
+        eyebrow: "03 · 20:15 路灯下",
+        title: "那通四十一分钟的电话",
+        copy: [
+          "从手机发帖到重新坐回电脑前，原帖里空出了四十一分钟。冬夜路灯下哈出的白气，替那个下午留下了回音。",
+        ],
+        alt: "雪夜巷口路灯下捧着银色直板手机微笑通话的少年",
         layout: "right",
       },
       {
         id: "notebook",
-        eyebrow: "02 · 编纂打磨中",
-        title: "十六小时的陌生人接力",
+        eyebrow: "04 · 她的横格草稿本",
+        title: "十六小时后的回音",
         copy: [
-          "从早上到傍晚的十六个小时里，素不相识的吧友一楼接一楼帮他找线索、试解法。为保留拆谜的乐趣，这里先不写推演过程和谜底，打磨完后开放。",
+          "为保留拆谜的乐趣，这里不写推演过程和谜底。通关后解锁 60 秒反向视角、270 楼原帖存档与可分享的 2026 加密信笺。",
         ],
         alt: "温暖台灯光下摊开的草稿笔记本、手表与直板手机",
         layout: "left",
       },
     ],
     footerBoundaryNote:
-      "改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》 · 编纂打磨中",
+      "改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》",
   },
 };

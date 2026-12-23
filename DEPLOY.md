@@ -12,9 +12,10 @@ Cloudflare Worker 名称：**`lyra-folio`**（Static Assets + 边缘内容协商
 | `lyra.yaology.com/fireworks-1999*` | `lyra-fireworks-proxy` | 更具体路由，独立转发至 `fireworks-1999.pages.dev` |
 | `lyra.yaology.com/7-still*` | `lyra-7-still-proxy` | 更具体路由，独立转发至 `still-2008.pages.dev` |
 | `lyra.yaology.com/redline-2011*` | `redline-2011-proxy` | 更具体路由，独立转发至 `redline-2011.pages.dev` |
+| `lyra.yaology.com/morse-2009*` | `morse-2009-proxy` | 更具体路由，独立转发至 `morse-2009.pages.dev` |
 | `lyra.yaology.com/*` | **`lyra-folio`** | 兜底接管主页、`/works/*`、`/about/`、`/llms.txt`、`Accept: text/markdown` 协商等 |
 
-[worker/index.ts](./worker/index.ts) 内部亦显式跳过 `/fireworks-1999`、`/7-still`、`/redline-2011` 前缀，形成双重隔离。
+[worker/index.ts](./worker/index.ts) 内部亦显式跳过 `/fireworks-1999`、`/7-still`、`/redline-2011`、`/morse-2009` 前缀，形成双重隔离。
 
 ---
 

@@ -32,7 +32,7 @@ export function renderHomeMarkdown(): string {
     "",
     `- **站点地址**：${SITE_META.url}/`,
     `- **所属项目**：${SITE_META.publisher}`,
-    `- **作品概况**：${SITE_META.publishedCount} 部已上线免费网页互动视觉小说 + 1 部编纂中作品`,
+    `- **作品概况**：${SITE_META.publishedCount} 部已上线免费网页互动视觉小说`,
     `- **阅读方式**：免下载、免注册，支持手机、微信与桌面浏览器即开即读；阅读进度仅保存在本地浏览器`,
     `- **更新日期**：${SITE_META.lastUpdated}`,
     "",
@@ -174,7 +174,7 @@ export function renderAboutMarkdown(): string {
     "",
     "## 六、公开目录边界说明",
     "",
-    "- 当前公开作品集收录 3 部已上线作品（`redline-2011`、`fireworks-1999`、`still-2008`）及 1 部编纂中作品（`morse-2009`）。尚在早期规划中的内容暂不列入公开目录。",
+    "- 当前公开作品集收录 4 部已上线作品（`morse-2009`、`fireworks-1999`、`still-2008`、`redline-2011`）。尚在早期规划中的内容暂不列入公开目录。",
     "",
   ].join("\n");
 }

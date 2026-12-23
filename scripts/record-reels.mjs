@@ -82,6 +82,25 @@ const TARGET_WORKS = [
     doubleTapAdvance: true,
   },
   {
+    slug: "morse-2009",
+    startPattern: /回到 2009 凌晨四点|继续腊月廿八那一天/,
+    durationSec: 11.5,
+    posterAt: "9.8",
+    events: [
+      { atMs: 1200, kind: "start" },
+      { atMs: 2100, kind: "advance" },
+      { atMs: 2900, kind: "advance" },
+      { atMs: 3700, kind: "advance" },
+      { atMs: 4500, kind: "advance" },
+      { atMs: 5300, kind: "advance" },
+      { atMs: 6300, kind: "advance" },
+      { atMs: 7300, kind: "advance" },
+      { atMs: 8300, kind: "advance" },
+    ],
+    doubleTapAdvance: true,
+    clickDialogueOnly: true,
+  },
+  {
     slug: "still-2008",
     startPattern: /开始阅读/,
     durationSec: 11.5,
@@ -173,6 +192,17 @@ function encodeFromConcat(concatPath, mp4Path, durationSec, crf) {
 }
 
 async function advanceBeat(page, target, eventIndex) {
+  if (target.clickDialogueOnly) {
+    const cx = Math.round(REC_W * 0.5);
+    const cy = Math.round(REC_H * 0.86);
+    await page.mouse.click(cx, cy);
+    if (target.doubleTapAdvance) {
+      await page.waitForTimeout(160);
+      await page.mouse.click(cx, cy);
+    }
+    return;
+  }
+
   const choiceBtn = await page.evaluate((recH) => {
     const candidates = [...document.querySelectorAll("button")].filter((el) => {
       const s = getComputedStyle(el);

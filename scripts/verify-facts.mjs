@@ -61,6 +61,9 @@ const requiredArtifacts = [
   "media/still-2008-poster.webp",
   "media/still-2008-poster.avif",
   "media/still-2008-preview.mp3",
+  "media/morse-2009-reel.mp4",
+  "media/morse-2009-poster.webp",
+  "media/morse-2009-poster.avif",
 ];
 for (const rel of requiredArtifacts) {
   assert(fs.existsSync(path.join(DIST_DIR, rel)), `artifact exists: dist/${rel}`);
@@ -71,6 +74,7 @@ for (const reelRel of [
   "media/redline-2011-reel.mp4",
   "media/fireworks-1999-reel.mp4",
   "media/still-2008-reel.mp4",
+  "media/morse-2009-reel.mp4",
 ]) {
   const full = path.join(DIST_DIR, reelRel);
   if (fs.existsSync(full)) {
@@ -100,6 +104,7 @@ const showcaseSprites = [
   "still-2008/sprite-her_2005_autumn_smile",
   "still-2008/sprite-laoda_casual_bro",
   "still-2008/sprite-chen_football_grin",
+  "morse-2009/sprite-her_gentle",
 ];
 for (const base of showcaseSprites) {
   const avifPath = path.join(DIST_DIR, "images/showcase", `${base}.avif`);
@@ -167,14 +172,27 @@ if (hasSiblingRepos) {
   for (const k of ["redline_2011_progress_v1", "redline_2011_auto_v1", "redline_2011_slots_v1"]) {
     assert(rlStorage.includes(`"${k}"`), `redline-2011 storage key verified: ${k}`);
   }
+  // morse-2009
+  const mrCgFiles = fs.readdirSync(path.join(LYRA_DIR, "morse-2009/public/assets/cg")).filter((f) => f.endsWith(".webp")).length;
+  const mrBgFiles = fs.readdirSync(path.join(LYRA_DIR, "morse-2009/public/assets/bg")).filter((f) => f.endsWith(".webp")).length;
+  const mrStorage = fs.readFileSync(path.join(LYRA_DIR, "morse-2009/src/engine/storage.ts"), "utf8");
+  assert(bySlug["morse-2009"].metrics.cgCount === mrCgFiles, `morse-2009 cgCount === ${mrCgFiles}`);
+  assert(bySlug["morse-2009"].metrics.bgCount === mrBgFiles, `morse-2009 bgCount === ${mrBgFiles}`);
+  for (const k of ["morse_2009_save_v2", "morse_2009_save_v1"]) {
+    assert(mrStorage.includes(`"${k}"`), `morse-2009 storage key verified: ${k}`);
+  }
 } else if (process.env.CI === "true") {
   console.log("[verify:facts] CI single-repo mode: skipping sibling repo disk cross-check.");
 } else {
   assert(false, "sibling repos present for local cross-repo fact check", LYRA_DIR);
 }
 
-// morse-2009 must be drafting with no playUrl
-assert(bySlug["morse-2009"].status === "drafting" && bySlug["morse-2009"].playUrl === null, "morse-2009 marked drafting with null playUrl");
+// morse-2009 must be published with canonical playUrl
+assert(
+  bySlug["morse-2009"].status === "published" &&
+    bySlug["morse-2009"].playUrl === "https://lyra.yaology.com/morse-2009/",
+  "morse-2009 marked published with canonical playUrl"
+);
 
 // 4. Anti-spoiler, anti-scope-leak, and anti-AI-cliche scan across all built text files
 const textFiles = walkFiles(DIST_DIR, [".html", ".md", ".txt", ".json", ".xml"]);
@@ -256,7 +274,7 @@ const sitemap = fs.readFileSync(path.join(DIST_DIR, "sitemap.xml"), "utf8");
 assert(sitemap.includes("https://lyra.yaology.com/fireworks-1999/"), "sitemap includes fireworks-1999");
 assert(sitemap.includes("https://lyra.yaology.com/7-still/"), "sitemap includes still-2008");
 assert(sitemap.includes("https://lyra.yaology.com/redline-2011/"), "sitemap includes redline-2011");
-assert(!sitemap.includes("https://lyra.yaology.com/morse-2009/"), "sitemap excludes unpublished morse-2009 play URL");
+assert(sitemap.includes("https://lyra.yaology.com/morse-2009/"), "sitemap includes published morse-2009 play URL");
 assert(sitemap.includes("https://lyra.yaology.com/works/morse-2009/"), "sitemap includes morse-2009 dossier URL");
 
 if (errors.length > 0) {

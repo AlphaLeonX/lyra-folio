@@ -4,9 +4,18 @@
  */
 
 export interface BookmarkSummary {
-  slug: "fireworks-1999" | "still-2008" | "redline-2011";
+  slug: "fireworks-1999" | "still-2008" | "morse-2009" | "redline-2011";
   text: string;
 }
+
+const MORSE_ACT_LABELS: Record<string, string> = {
+  prologue: "序幕",
+  act1: "第一幕",
+  act2: "第二幕",
+  act3: "第三幕",
+  act4: "第四幕",
+  finale: "终幕",
+};
 
 const CHAPTER_LABELS: Record<string, string> = {
   ch01: "第一幕",
@@ -179,10 +188,57 @@ function readRedline2011(): BookmarkSummary | null {
   return null;
 }
 
+function readMorse2009(): BookmarkSummary | null {
+  const rawSave = readJson<{
+    currentAct?: string;
+    unlockedCgs?: unknown;
+    unlockedEndings?: unknown;
+    afterStoryUnlocked?: boolean;
+  }>("morse_2009_save_v2") ??
+    readJson<{
+      currentAct?: string;
+      unlockedCgs?: unknown;
+      unlockedEndings?: unknown;
+      afterStoryUnlocked?: boolean;
+    }>("morse_2009_save_v1");
+
+  if (!rawSave || typeof rawSave !== "object") return null;
+
+  const cgCount = Array.isArray(rawSave.unlockedCgs)
+    ? new Set(rawSave.unlockedCgs.filter((x) => typeof x === "string")).size
+    : 0;
+  const reachedTrueEnd =
+    Boolean(rawSave.afterStoryUnlocked) ||
+    (Array.isArray(rawSave.unlockedEndings) && rawSave.unlockedEndings.includes("true_2002"));
+
+  if (reachedTrueEnd) {
+    return {
+      slug: "morse-2009",
+      text: cgCount > 0 ? `已终幕 · ${cgCount}/5 帧` : "已终幕",
+    };
+  }
+
+  const actLabel = rawSave.currentAct ? MORSE_ACT_LABELS[rawSave.currentAct] : undefined;
+  if (actLabel) {
+    const suffix = cgCount > 0 ? ` · ${cgCount}/5 帧` : "";
+    return {
+      slug: "morse-2009",
+      text: `读至${actLabel}${suffix}`,
+    };
+  }
+
+  if (cgCount > 0) {
+    return { slug: "morse-2009", text: `已收集 ${cgCount}/5 帧` };
+  }
+
+  return null;
+}
+
 export function hydrateReadOnlyBookmarks(): void {
   const summaries: Array<BookmarkSummary | null> = [
     readFireworks1999(),
     readStill2008(),
+    readMorse2009(),
     readRedline2011(),
   ];
 

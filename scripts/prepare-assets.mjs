@@ -37,8 +37,8 @@ const COVER_SOURCES = [
   },
   {
     slug: "morse-2009",
-    coverSrc: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg01_dawn_desk.jpg"),
-    ogSrc: null,
+    coverSrc: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg01_dawn_desk.webp"),
+    ogSrc: path.join(LYRA_DIR, "morse-2009/public/og-cover.jpg"),
   },
   {
     slug: "redline-2011",
@@ -51,6 +51,10 @@ const CUSTOM_HERO_BACKDROPS = [
   {
     slug: "still-2008",
     src: path.join(LYRA_DIR, "still-2008/public/assets/bg/chongqing_apt_stair_2005.webp"),
+  },
+  {
+    slug: "morse-2009",
+    src: path.join(LYRA_DIR, "morse-2009/public/assets/bg/bg_campus_dusk.webp"),
   },
 ];
 
@@ -68,8 +72,10 @@ const BEAT_STILLS = [
   { slug: "still-2008", id: "nocturne", src: path.join(LYRA_DIR, "still-2008/public/assets/cg/cg_hospital_mp3_nocturne.webp") },
   { slug: "still-2008", id: "crosswalk", src: path.join(LYRA_DIR, "still-2008/public/assets/cg/cg_tuesday_crosswalk_2005.webp") },
   { slug: "still-2008", id: "jersey", src: path.join(LYRA_DIR, "still-2008/public/assets/cg/cg_jersey_cheerleader_2006.webp") },
-  { slug: "morse-2009", id: "snow_phone", src: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg02_phone_snow_night.jpg") },
-  { slug: "morse-2009", id: "notebook", src: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg04_her_notebook.jpg") },
+  { slug: "morse-2009", id: "dawn_desk", src: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg01_dawn_desk.webp") },
+  { slug: "morse-2009", id: "snow_phone", src: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg02_phone_snow_night.webp") },
+  { slug: "morse-2009", id: "snow_call", src: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg05_snow_call.webp") },
+  { slug: "morse-2009", id: "notebook", src: path.join(LYRA_DIR, "morse-2009/public/assets/cg/cg04_her_notebook.webp") },
 ];
 
 const SHOWCASE_SPRITES = [
@@ -88,6 +94,13 @@ const SHOWCASE_SPRITES = [
   { slug: "still-2008", id: "her_2005_autumn_smile", src: path.join(LYRA_DIR, "still-2008/public/assets/sprites/her_2005_autumn_smile.webp"), rawSrc: path.join(LYRA_DIR, "still-2008/assets-raw/sprites/her_2005_autumn_smile.jpg") },
   { slug: "still-2008", id: "laoda_casual_bro", src: path.join(LYRA_DIR, "still-2008/public/assets/sprites/laoda_casual_bro.webp"), rawSrc: path.join(LYRA_DIR, "still-2008/assets-raw/sprites/laoda_casual_bro.jpg") },
   { slug: "still-2008", id: "chen_football_grin", src: path.join(LYRA_DIR, "still-2008/public/assets/sprites/chen_football_grin.webp"), rawSrc: path.join(LYRA_DIR, "still-2008/assets-raw/sprites/chen_football_grin.jpg") },
+  // morse-2009 (source WebP already has transparent outer edges; two enclosed hair-loop pockets are carved post-resize)
+  {
+    slug: "morse-2009",
+    id: "her_gentle",
+    src: path.join(LYRA_DIR, "morse-2009/public/assets/sprites/her_gentle.webp"),
+    rawSrc: null,
+  },
 ];
 
 const AUDIO_PREVIEWS = [
@@ -839,6 +852,116 @@ function carveStudioBackdrop(data, rawData, width, height, bg) {
 }
 
 /**
+ * Carves two enclosed neutral-white hair-loop pockets and trims the faint dotted
+ * outer-right hair halo on the resized 614x960 `morse-2009/her_gentle` sprite.
+ */
+function carveMorseHairPockets(data, width, height) {
+  const orig = Buffer.from(data);
+  const isNeutralWhite = (i, rMin = 185, spreadMax = 38) => {
+    const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+    if (a < 20) return false;
+    return r >= rMin && g >= rMin && b >= rMin && Math.max(r, g, b) - Math.min(r, g, b) <= spreadMax;
+  };
+  const zones = [
+    { minX: 128, maxX: 162, minY: 280, maxY: 392, seedR: 185, spread: 40 },
+    { minX: 460, maxX: 494, minY: 255, maxY: 342, seedR: 185, spread: 40 },
+  ];
+  const carved = new Uint8Array(width * height);
+  let totalCarved = 0;
+
+  for (const z of zones) {
+    const q = [];
+    for (let y = z.minY; y <= z.maxY; y++) {
+      for (let x = z.minX; x <= z.maxX; x++) {
+        const idx = y * width + x;
+        if (!carved[idx] && isNeutralWhite(idx * 4, 220, 28)) {
+          carved[idx] = 1;
+          q.push(idx);
+        }
+      }
+    }
+    for (let k = 0; k < q.length; k++) {
+      const cur = q[k];
+      const cx = cur % width;
+      const cy = (cur / width) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < z.minX - 4 || nx > z.maxX + 4 || ny < z.minY - 4 || ny > z.maxY + 4) continue;
+        const nidx = ny * width + nx;
+        if (carved[nidx]) continue;
+        if (isNeutralWhite(nidx * 4, z.seedR, z.spread)) {
+          carved[nidx] = 1;
+          q.push(nidx);
+        }
+      }
+    }
+    totalCarved += q.length;
+  }
+
+  let edgeDefringed = 0;
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const idx = y * width + x;
+      const i = idx * 4;
+      if (carved[idx]) {
+        data[i + 3] = 0;
+        continue;
+      }
+      const adj = carved[idx - 1] || carved[idx + 1] || carved[idx - width] || carved[idx + width];
+      if (adj && data[i + 3] > 0) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const spread = Math.max(r, g, b) - Math.min(r, g, b);
+        if (lum > 105 && spread < 45) {
+          const t = Math.min(1, Math.max(0, (lum - 85) / 140));
+          data[i + 3] = Math.round(data[i + 3] * (1 - t * 0.92));
+          data[i] = Math.round(r * (1 - t) + 45 * t);
+          data[i + 1] = Math.round(g * (1 - t) + 37 * t);
+          data[i + 2] = Math.round(b * (1 - t) + 32 * t);
+          edgeDefringed++;
+        }
+      }
+    }
+  }
+
+  let outerFringe = 0;
+  for (let y = 180; y < 370; y++) {
+    for (let x = 468; x < 515; x++) {
+      const idx = y * width + x;
+      if (carved[idx]) continue;
+      const i = idx * 4;
+      const a = data[i + 3];
+      if (a > 0) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const spread = Math.max(r, g, b) - Math.min(r, g, b);
+        let nearTrans = false;
+        for (let dy = -2; dy <= 2 && !nearTrans; dy++) {
+          for (let dx = -2; dx <= 2 && !nearTrans; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height && orig[(ny * width + nx) * 4 + 3] < 40) {
+              nearTrans = true;
+            }
+          }
+        }
+        if (nearTrans && lum > 115 && spread < 40) {
+          if (a < 180 || lum > 165) {
+            data[i + 3] = Math.round(a * Math.max(0, 1 - (lum - 115) / 80));
+          }
+          data[i] = Math.round(Math.min(r, 70));
+          data[i + 1] = Math.round(Math.min(g, 58));
+          data[i + 2] = Math.round(Math.min(b, 50));
+          outerFringe++;
+        }
+      }
+    }
+  }
+
+  return { totalCarved, edgeDefringed, outerFringe };
+}
+
+/**
  * Removes white/gray matting fringes from RGBA pixel buffer in-place:
  * 1) Snap faint alpha haze (a <= 12 -> 0)
  * 2) Studio-backdrop un-premultiply + local opaque foreground color decontamination
@@ -1154,11 +1277,13 @@ async function generateShowcaseSpritesAndQa() {
     "fireworks-1999/teacher_lin_autumn_warm",
     "fireworks-1999/laosi_dorm_grin",
     "fireworks-1999/candy_cool_smile",
+    "morse-2009/her_gentle",
   ]);
   const lowerBodyTargets = new Set([
     "still-2008/her_2005_autumn_smile",
     "still-2008/laoda_casual_bro",
     "fireworks-1999/candy_cool_smile",
+    "morse-2009/her_gentle",
   ]);
 
   for (const item of SHOWCASE_SPRITES) {
@@ -1199,7 +1324,7 @@ async function generateShowcaseSpritesAndQa() {
     const { decontamCount, fringeCount } = decontaminateAndDilateRgba(data, info.width, info.height, bgRgb);
     const afterBright = measureBrightEdgePct(data);
 
-    const trimmedBuf = await sharp(data, {
+    let trimmedBuf = await sharp(data, {
       raw: { width: info.width, height: info.height, channels: 4 },
     })
       .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 10 })
@@ -1210,6 +1335,17 @@ async function generateShowcaseSpritesAndQa() {
     const meta = await sharp(trimmedBuf).metadata();
     const width = meta.width ?? 380;
     const height = meta.height ?? 960;
+
+    if (key === "morse-2009/her_gentle" && width === 614 && height === 960) {
+      const postRaw = await sharp(trimmedBuf).ensureAlpha().raw().toBuffer();
+      const postStats = carveMorseHairPockets(postRaw, width, height);
+      carvedLog += ` morseHairPockets=${postStats.totalCarved} defringed=${postStats.edgeDefringed} outer=${postStats.outerFringe}`;
+      trimmedBuf = await sharp(postRaw, {
+        raw: { width, height, channels: 4 },
+      })
+        .png()
+        .toBuffer();
+    }
 
     const webpOut = path.join(dir, `sprite-${item.id}.webp`);
     const avifOut = path.join(dir, `sprite-${item.id}.avif`);
@@ -1404,12 +1540,12 @@ async function generateShowcaseAssets() {
 
 async function generateCollectionOg() {
   if (process.env.SPRITES_ONLY === "1") return;
-  const thumbW = 320;
-  const thumbH = 180;
-  const gap = 24;
-  const totalW = thumbW * 3 + gap * 2;
+  const thumbW = 240;
+  const thumbH = 135;
+  const gap = 20;
+  const totalW = thumbW * 4 + gap * 3;
   const startX = Math.round((1200 - totalW) / 2);
-  const thumbY = 368;
+  const thumbY = 382;
 
   const t1 = await sharp(path.join(COVERS_DIR, "fireworks-1999.webp"))
     .resize(thumbW, thumbH, { fit: "cover" })
@@ -1417,7 +1553,10 @@ async function generateCollectionOg() {
   const t2 = await sharp(path.join(COVERS_DIR, "still-2008.webp"))
     .resize(thumbW, thumbH, { fit: "cover" })
     .toBuffer();
-  const t3 = await sharp(path.join(COVERS_DIR, "redline-2011.webp"))
+  const t3 = await sharp(path.join(COVERS_DIR, "morse-2009.webp"))
+    .resize(thumbW, thumbH, { fit: "cover" })
+    .toBuffer();
+  const t4 = await sharp(path.join(COVERS_DIR, "redline-2011.webp"))
     .resize(thumbW, thumbH, { fit: "cover" })
     .toBuffer();
 
@@ -1426,7 +1565,7 @@ async function generateCollectionOg() {
   <defs>
     <radialGradient id="glow" cx="50%" cy="22%" r="60%">
       <stop offset="0%" stop-color="#e2a857" stop-opacity="0.11"/>
-      <stop offset="55%" stop-color="#c62828" stop-opacity="0.04"/>
+      <stop offset="55%" stop-color="#7ca3c8" stop-opacity="0.05"/>
       <stop offset="100%" stop-color="#0c0d0e" stop-opacity="0"/>
     </radialGradient>
   </defs>
@@ -1436,27 +1575,30 @@ async function generateCollectionOg() {
   <line x1="96" y1="98" x2="1104" y2="98" stroke="rgba(242,239,233,0.10)" stroke-width="1"/>
 
   <text x="96" y="79" fill="#a9a49a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="4">YAOLOGY UNIVERSE · ORBIT IV</text>
-  <text x="1104" y="79" text-anchor="end" fill="#a9a49a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="3">1999—2026 · 03 VOLUMES</text>
+  <text x="1104" y="79" text-anchor="end" fill="#a9a49a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="3">1999—2026 · 04 VOLUMES</text>
 
   <text x="600" y="218" text-anchor="middle" fill="#f2efe9" font-family="Songti SC, STSong, Georgia, serif" font-size="68" font-weight="600" letter-spacing="10">LYRA · 天琴座</text>
   <text x="600" y="274" text-anchor="middle" fill="#d9c6a3" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="23" letter-spacing="5">免费网页互动视觉小说作品集</text>
   <text x="600" y="314" text-anchor="middle" fill="#7f796f" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="2">lyra.yaology.com · FREE IN-BROWSER · LOCAL-FIRST</text>
 
   <rect x="${startX - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(226,168,87,0.35)" stroke-width="1"/>
-  <rect x="${startX + thumbW + gap - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(217,155,82,0.30)" stroke-width="1"/>
-  <rect x="${startX + (thumbW + gap) * 2 - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(198,40,40,0.45)" stroke-width="1"/>
+  <rect x="${startX + (thumbW + gap) - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(217,155,82,0.30)" stroke-width="1"/>
+  <rect x="${startX + (thumbW + gap) * 2 - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(124,163,200,0.48)" stroke-width="1"/>
+  <rect x="${startX + (thumbW + gap) * 3 - 5}" y="${thumbY - 5}" width="${thumbW + 10}" height="${thumbH + 10}" rx="4" fill="none" stroke="rgba(198,40,40,0.40)" stroke-width="1"/>
 
   <text x="${startX}" y="${thumbY + thumbH + 28}" fill="#8e887d" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">1999</text>
-  <text x="${startX + thumbW + gap}" y="${thumbY + thumbH + 28}" fill="#8e887d" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">2008</text>
-  <text x="${startX + (thumbW + gap) * 2}" y="${thumbY + thumbH + 28}" fill="#b86b66" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">2011</text>
+  <text x="${startX + (thumbW + gap)}" y="${thumbY + thumbH + 28}" fill="#8e887d" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">2008</text>
+  <text x="${startX + (thumbW + gap) * 2}" y="${thumbY + thumbH + 28}" fill="#90b8df" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">2009</text>
+  <text x="${startX + (thumbW + gap) * 3}" y="${thumbY + thumbH + 28}" fill="#b86b66" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2">2011</text>
 </svg>`);
 
   const outPath = path.join(PUBLIC_DIR, "og-cover.jpg");
   await sharp(overlaySvg)
     .composite([
       { input: t1, left: startX, top: thumbY },
-      { input: t2, left: startX + thumbW + gap, top: thumbY },
+      { input: t2, left: startX + (thumbW + gap), top: thumbY },
       { input: t3, left: startX + (thumbW + gap) * 2, top: thumbY },
+      { input: t4, left: startX + (thumbW + gap) * 3, top: thumbY },
     ])
     .jpeg({ quality: 88, mozjpeg: true })
     .toFile(outPath);

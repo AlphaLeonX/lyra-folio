@@ -3,7 +3,7 @@ export interface Env {
 }
 
 const CONTENT_SIGNAL = "ai-train=yes, search=yes, ai-input=yes";
-const EXISTING_WORK_PREFIXES = ["/fireworks-1999", "/7-still", "/redline-2011"];
+const EXISTING_WORK_PREFIXES = ["/fireworks-1999", "/7-still", "/redline-2011", "/morse-2009"];
 
 const MARKDOWN_MAP: Record<string, string> = {
   "/": "/index.md",
