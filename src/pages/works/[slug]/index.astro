@@ -54,8 +54,36 @@ const workThemeVars = [
   `--work-roster-glow: ${t.rosterGlow}`,
 ].join("; ");
 
-const heroSpriteCount = showcase.heroSprites.length;
+const heroSpriteSources = showcase.heroSprites.map((layer) => ({
+  layer,
+  sp: getSpriteSources(work.slug, layer.id),
+}));
+const heroSpriteCount = heroSpriteSources.length;
 const rosterCount = showcase.roster?.length ?? 0;
+const workSpeculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: "/works/*" },
+          { not: { href_matches: "/works/*.md" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+  prerender: [
+    {
+      where: {
+        and: [
+          { href_matches: "/works/*" },
+          { not: { href_matches: "/works/*.md" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+});
 ---
 
 <BaseLayout
@@ -80,6 +108,22 @@ const rosterCount = showcase.roster?.length ?? 0;
     imagesrcset={heroBackdrop.avifSrcset}
     imagesizes="100vw"
     fetchpriority="high"
+  />
+  {heroSpriteSources.map(({ sp }, idx) => (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href={sp.avif}
+      fetchpriority={idx === 0 ? "high" : undefined}
+    />
+  ))}
+  <script
+    slot="head"
+    is:inline
+    type="speculationrules"
+    set:html={workSpeculationRules}
   />
 
   <article class={`work-showcase${isDrafting ? " is-drafting" : ""}`} data-work={work.slug}>
@@ -107,31 +151,70 @@ const rosterCount = showcase.roster?.length ?? 0;
           class={`work-hero-sprites is-count-${heroSpriteCount}`}
           aria-hidden="true"
         >
-          {showcase.heroSprites.map((layer) => {
-            const sp = getSpriteSources(work.slug, layer.id);
-            return (
+          {heroSpriteSources.map(({ layer, sp }, idx) => (
+            <div
+              class={`work-hero-sprite slot-${layer.slot}${layer.hideOnNarrow ? " hide-narrow" : ""}`}
+            >
               <div
-                class={`work-hero-sprite slot-${layer.slot}${layer.hideOnNarrow ? " hide-narrow" : ""}`}
+                class="work-hero-sprite-inner"
+                data-parallax-depth={layer.depth}
+                style={`--depth: ${layer.depth};`}
               >
-                <div
-                  class="work-hero-sprite-inner"
-                  data-parallax-depth={layer.depth}
-                  style={`--depth: ${layer.depth};`}
-                >
+                <picture>
+                  <source type="image/avif" srcset={sp.avif} />
                   <img
                     src={sp.webp}
-                    alt={layer.alt}
+                    alt=""
                     width={sp.width}
                     height={sp.height}
-                    loading="eager"
-                    decoding="async"
+                    decoding="sync"
+                    fetchpriority={idx === 0 ? "high" : undefined}
                   />
-                </div>
+                </picture>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       )}
+      <script is:inline>
+        (function () {
+          var imgs = document.querySelectorAll(".work-hero-sprite-inner img");
+          if (!imgs.length) {
+            window.__lyraHeroReady = Promise.resolve();
+            return;
+          }
+          var pending = [];
+          for (var i = 0; i < imgs.length; i++) {
+            (function (img) {
+              if (img.complete && img.naturalWidth > 0) {
+                img.classList.add("is-instant", "is-ready");
+                return;
+              }
+              pending.push(
+                new Promise(function (resolve) {
+                  var done = false;
+                  function finish() {
+                    if (done) return;
+                    done = true;
+                    img.classList.add("is-ready");
+                    resolve();
+                  }
+                  function onLoad() {
+                    if (typeof img.decode === "function") {
+                      img.decode().then(finish, finish);
+                    } else {
+                      finish();
+                    }
+                  }
+                  img.addEventListener("load", onLoad, { once: true });
+                  img.addEventListener("error", resolve, { once: true });
+                })
+              );
+            })(imgs[i]);
+          }
+          window.__lyraHeroReady = pending.length ? Promise.all(pending) : Promise.resolve();
+        })();
+      </script>
 
       <div class="work-hero-fade" aria-hidden="true"></div>
 
@@ -205,7 +288,8 @@ const rosterCount = showcase.roster?.length ?? 0;
               preload="none"
               width="1920"
               height="1080"
-              poster={showcase.reel.posterWebp}
+              data-poster-avif={showcase.reel.posterAvif}
+              data-poster-webp={showcase.reel.posterWebp}
               aria-label={showcase.reel.ariaLabel}
             >
               <source src={showcase.reel.mp4Src} type="video/mp4" />
@@ -359,14 +443,17 @@ const rosterCount = showcase.roster?.length ?? 0;
               return (
                 <li class="roster-item">
                   <div class="roster-portrait">
-                    <img
-                      src={sp.webp}
-                      alt={`${member.name}，${member.role}`}
-                      width={sp.width}
-                      height={sp.height}
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <picture>
+                      <source type="image/avif" srcset={sp.avif} />
+                      <img
+                        src={sp.webp}
+                        alt={`${member.name}，${member.role}`}
+                        width={sp.width}
+                        height={sp.height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
                   </div>
                   <span class="roster-name">{member.name}</span>
                   <span class="roster-role">{member.role}</span>
@@ -565,63 +652,137 @@ const rosterCount = showcase.roster?.length ?? 0;
       }
     }
 
-    // 3. Gameplay Reel smart viewport playback + WCAG 2.2.2 Pause/Play control
+    // 2b. Reveal roster portraits only once decoded (no drop-shadow rectangle flash)
+    for (const img of document.querySelectorAll<HTMLImageElement>(".roster-portrait img")) {
+      if (img.complete && img.naturalWidth > 0) {
+        img.classList.add("is-instant", "is-ready");
+        continue;
+      }
+      const revealRoster = () => img.classList.add("is-ready");
+      img.addEventListener(
+        "load",
+        () => {
+          if (typeof img.decode === "function") {
+            img.decode().then(revealRoster, revealRoster);
+          } else {
+            revealRoster();
+          }
+        },
+        { once: true }
+      );
+    }
+
+    // 3. Deferred poster hydration + Gameplay Reel smart viewport playback + WCAG 2.2.2 Pause/Play control
     const reel = document.querySelector<HTMLVideoElement>("[data-showcase-reel]");
     const reelBtn = document.querySelector<HTMLButtonElement>("[data-reel-toggle]");
-    if (reel && reelBtn) {
-      let userPaused = reducedMotionQuery.matches;
-      let inView = false;
-
-      const syncReelUi = () => {
-        const isPlaying = !reel.paused;
-        reelBtn.classList.toggle("is-playing", isPlaying);
-        reelBtn.setAttribute("aria-label", isPlaying ? "暂停实机预览" : "播放实机预览");
+    if (reel) {
+      const hydratePoster = () => {
+        if (reel.getAttribute("poster")) return;
+        const bgSrc =
+          document.querySelector<HTMLImageElement>(".work-hero-bg-img")?.currentSrc || "";
+        const spriteSrc =
+          document.querySelector<HTMLImageElement>(".work-hero-sprite-inner img")?.currentSrc || "";
+        const useAvif = bgSrc.endsWith(".avif") || spriteSrc.endsWith(".avif");
+        const nextPoster = useAvif ? reel.dataset.posterAvif : reel.dataset.posterWebp;
+        if (nextPoster) reel.poster = nextPoster;
       };
 
-      reel.addEventListener("play", syncReelUi);
-      reel.addEventListener("pause", syncReelUi);
-      syncReelUi();
+      const heroReady = (window as Window & { __lyraHeroReady?: Promise<unknown> }).__lyraHeroReady;
+      const waitHero = heroReady
+        ? Promise.race([
+            heroReady,
+            new Promise<void>((resolve) => window.setTimeout(resolve, 450)),
+          ])
+        : new Promise<void>((resolve) => window.setTimeout(resolve, 450));
 
-      reelBtn.addEventListener("click", () => {
-        if (reel.paused) {
-          userPaused = false;
-          reel.play().catch(() => syncReelUi());
-        } else {
-          userPaused = true;
-          reel.pause();
-        }
+      let reelNear = false;
+      let heroSettled = false;
+      const tryHydrate = () => {
+        if (reelNear && heroSettled) hydratePoster();
+      };
+      waitHero.then(() => {
+        heroSettled = true;
+        tryHydrate();
       });
 
-      const startReelObserver = () => {
-        const reelObserver = new IntersectionObserver(
-          (entries) => {
-            inView = entries.some((e) => e.isIntersecting);
-            if (inView && !userPaused && !document.hidden) {
-              reel.play().catch(() => syncReelUi());
-            } else if (!inView && !reel.paused) {
-              reel.pause();
-            }
-          },
-          { rootMargin: "0px", threshold: 0.35 }
-        );
-        reelObserver.observe(reel);
-      };
+      const posterObserver = new IntersectionObserver(
+        (entries, obs) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            reelNear = true;
+            tryHydrate();
+            obs.disconnect();
+          }
+        },
+        { rootMargin: "240px 0px" }
+      );
+      posterObserver.observe(reel);
 
-      if (document.readyState === "complete") {
-        window.setTimeout(startReelObserver, 350);
-      } else {
-        window.addEventListener("load", () => window.setTimeout(startReelObserver, 350), {
-          once: true,
+      if (reelBtn) {
+        let userPaused = reducedMotionQuery.matches;
+        let inView = false;
+
+        const syncReelUi = () => {
+          const isPlaying = !reel.paused;
+          reelBtn.classList.toggle("is-playing", isPlaying);
+          reelBtn.setAttribute("aria-label", isPlaying ? "暂停实机预览" : "播放实机预览");
+        };
+
+        reel.addEventListener("play", syncReelUi);
+        reel.addEventListener("pause", syncReelUi);
+        syncReelUi();
+
+        reelBtn.addEventListener("click", () => {
+          hydratePoster();
+          if (reel.paused) {
+            userPaused = false;
+            reel.play().catch(() => syncReelUi());
+          } else {
+            userPaused = true;
+            reel.pause();
+          }
+        });
+
+        const startReelObserver = () => {
+          hydratePoster();
+          const reelObserver = new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((e) => e.isIntersecting);
+              if (inView && !userPaused && !document.hidden) {
+                reel.play().catch(() => syncReelUi());
+              } else if (!inView && !reel.paused) {
+                reel.pause();
+              }
+            },
+            { rootMargin: "0px", threshold: 0.35 }
+          );
+          reelObserver.observe(reel);
+        };
+
+        const scheduleReelObserver = () => {
+          if (document.readyState === "complete") {
+            window.setTimeout(startReelObserver, 350);
+          } else {
+            window.addEventListener("load", () => window.setTimeout(startReelObserver, 350), {
+              once: true,
+            });
+          }
+        };
+
+        const doc = document as Document & { prerendering?: boolean };
+        if (doc.prerendering) {
+          document.addEventListener("prerenderingchange", scheduleReelObserver, { once: true });
+        } else {
+          scheduleReelObserver();
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && !reel.paused) {
+            reel.pause();
+          } else if (!document.hidden && inView && !userPaused) {
+            reel.play().catch(() => syncReelUi());
+          }
         });
       }
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden && !reel.paused) {
-          reel.pause();
-        } else if (!document.hidden && inView && !userPaused) {
-          reel.play().catch(() => syncReelUi());
-        }
-      });
     }
 
     // 4. Minimalist Soundtrack Preview Controller

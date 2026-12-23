@@ -86,6 +86,32 @@ for (const audioRel of ["media/redline-2011-preview.mp3", "media/still-2008-prev
   }
 }
 
+// 1c. Canonical 960h dual-format showcase sprites (AVIF + WebP)
+const showcaseSprites = [
+  "redline-2011/sprite-lin_padded_weary",
+  "redline-2011/sprite-lu_2011_tense",
+  "redline-2011/sprite-zhou_trench_neutral",
+  "redline-2011/sprite-ahui_vest_cam",
+  "fireworks-1999/sprite-baicai_winter_smile",
+  "fireworks-1999/sprite-baicai_uniform_smile",
+  "fireworks-1999/sprite-teacher_lin_autumn_warm",
+  "fireworks-1999/sprite-laosi_dorm_grin",
+  "fireworks-1999/sprite-candy_cool_smile",
+  "still-2008/sprite-her_2005_autumn_smile",
+  "still-2008/sprite-laoda_casual_bro",
+  "still-2008/sprite-chen_football_grin",
+];
+for (const base of showcaseSprites) {
+  const avifPath = path.join(DIST_DIR, "images/showcase", `${base}.avif`);
+  const webpPath = path.join(DIST_DIR, "images/showcase", `${base}.webp`);
+  assert(fs.existsSync(avifPath), `sprite avif exists: ${base}.avif`);
+  assert(fs.existsSync(webpPath), `sprite webp exists: ${base}.webp`);
+  if (fs.existsSync(avifPath)) {
+    const size = fs.statSync(avifPath).size;
+    assert(size <= 95 * 1024, `sprite avif <= 95KB: ${base}.avif (${(size / 1024).toFixed(1)}KB)`);
+  }
+}
+
 // 2. Font size caps (home tier <= 45 KB, inner tiers <= 160 KB)
 for (const [fontName, capBytes] of [
   ["lyra-serif-home.woff2", 45 * 1024],

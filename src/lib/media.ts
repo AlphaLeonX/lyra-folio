@@ -14,6 +14,7 @@ export interface BeatStillSources {
 }
 
 export interface SpriteSources {
+  avif: string;
   webp: string;
   width: number;
   height: number;
@@ -53,9 +54,10 @@ export function getBeatStillSources(slug: WorkSlug, id: string): BeatStillSource
 }
 
 export function getSpriteSources(slug: WorkSlug, id: string): SpriteSources {
-  const dims = SPRITE_DIMS[`${slug}/${id}`] ?? { width: 400, height: 1080 };
+  const dims = SPRITE_DIMS[`${slug}/${id}`] ?? { width: 380, height: 960 };
   const base = `/images/showcase/${slug}/sprite-${id}`;
   return {
+    avif: `${base}.avif`,
     webp: `${base}.webp`,
     width: dims.width,
     height: dims.height,

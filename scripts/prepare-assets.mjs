@@ -1174,10 +1174,6 @@ async function generateShowcaseSpritesAndQa() {
     const dir = path.join(SHOWCASE_DIR, item.slug);
     fs.mkdirSync(dir, { recursive: true });
 
-    // Remove any stale AVIF sprite (no 4:2:0 AVIF fringes on alpha sprites)
-    const staleAvif = path.join(dir, `sprite-${item.id}.avif`);
-    if (fs.existsSync(staleAvif)) fs.unlinkSync(staleAvif);
-
     const { data, info } = await sharp(inputPath)
       .ensureAlpha()
       .raw()
@@ -1207,39 +1203,45 @@ async function generateShowcaseSpritesAndQa() {
       raw: { width: info.width, height: info.height, channels: 4 },
     })
       .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 10 })
-      .resize({ height: 1080, withoutEnlargement: true })
+      .resize({ height: 960, withoutEnlargement: true })
       .png()
       .toBuffer();
 
     const meta = await sharp(trimmedBuf).metadata();
-    const width = meta.width ?? 400;
-    const height = meta.height ?? 1080;
+    const width = meta.width ?? 380;
+    const height = meta.height ?? 960;
 
     const webpOut = path.join(dir, `sprite-${item.id}.webp`);
+    const avifOut = path.join(dir, `sprite-${item.id}.avif`);
     await sharp(trimmedBuf)
-      .webp({ quality: 92, alphaQuality: 100, effort: 6 })
+      .webp({ quality: 86, alphaQuality: 96, effort: 6 })
       .toFile(webpOut);
+    await sharp(trimmedBuf)
+      .avif({ quality: 55, effort: 6, chromaSubsampling: "4:4:4" })
+      .toFile(avifOut);
+
+    const encodedQaBuf = await sharp(avifOut).ensureAlpha().png().toBuffer();
 
     spriteDims[key] = { width, height };
     console.log(
-      `[showcase-sprite] ${key} (${mode}): ${width}x${height} webp=${(fs.statSync(webpOut).size / 1024).toFixed(0)}KB | brightEdge ${beforeBright}%->${afterBright}%${carvedLog} decontam=${decontamCount} fringe=${fringeCount}`
+      `[showcase-sprite] ${key} (${mode}): ${width}x${height} avif=${(fs.statSync(avifOut).size / 1024).toFixed(1)}KB webp=${(fs.statSync(webpOut).size / 1024).toFixed(1)}KB | brightEdge ${beforeBright}%->${afterBright}%${carvedLog} decontam=${decontamCount} fringe=${fringeCount}`
     );
 
-    // Emit dark-backdrop (#1a1614) full QA composite
+    // Emit dark-backdrop (#1a1614) full QA composite from actual encoded AVIF
     const qaW = Math.max(width + 48, 360);
     const qaH = height + 48;
     await sharp({
       create: { width: qaW, height: qaH, channels: 4, background: { r: 26, g: 22, b: 20, alpha: 1 } },
     })
-      .composite([{ input: trimmedBuf, left: Math.round((qaW - width) / 2), top: 24 }])
+      .composite([{ input: encodedQaBuf, left: Math.round((qaW - width) / 2), top: 24 }])
       .png()
       .toFile(path.join(SPRITE_QA_DIR, `${item.slug}__${item.id}.png`));
 
-    // Emit 1:1 head/hair close-up QA crop
+    // Emit 1:1 head/hair close-up QA crop from actual encoded AVIF
     if (closeUpTargets.has(key)) {
       const cropH = Math.min(height, 460);
       const cropW = Math.min(width, 460);
-      const cropBuf = await sharp(trimmedBuf)
+      const cropBuf = await sharp(encodedQaBuf)
         .extract({ left: Math.max(0, Math.round((width - cropW) / 2)), top: 0, width: cropW, height: cropH })
         .toBuffer();
       const bgColor = key === "still-2008/her_2005_autumn_smile"
@@ -1265,11 +1267,11 @@ async function generateShowcaseSpritesAndQa() {
       }
     }
 
-    // Emit 1:1 lower-body/hand/thigh close-up QA crop for gap-sensitive sprites
+    // Emit 1:1 lower-body/hand/thigh close-up QA crop from actual encoded AVIF
     if (lowerBodyTargets.has(key)) {
       const lTop = Math.round(height * 0.45);
       const lH = height - lTop;
-      const lBuf = await sharp(trimmedBuf)
+      const lBuf = await sharp(encodedQaBuf)
         .extract({ left: 0, top: lTop, width, height: lH })
         .toBuffer();
       await sharp({

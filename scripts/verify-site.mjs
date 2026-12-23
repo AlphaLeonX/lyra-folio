@@ -61,6 +61,13 @@ function startServer() {
       const contentType = MIME[ext] ?? "application/octet-stream";
       const stat = fs.statSync(filePath);
       const range = req.headers.range;
+      const isCacheableAsset =
+        reqPath.startsWith("/images/") ||
+        reqPath.startsWith("/fonts/") ||
+        reqPath.startsWith("/media/");
+      const cacheHeaders = isCacheableAsset
+        ? { "Cache-Control": "public, max-age=3600" }
+        : { "Cache-Control": "public, max-age=0, must-revalidate" };
       if (range && (ext === ".mp4" || ext === ".mp3")) {
         const match = range.match(/bytes=(\d*)-(\d*)/);
         const start = match && match[1] ? Number.parseInt(match[1], 10) : 0;
@@ -70,6 +77,7 @@ function startServer() {
           "Accept-Ranges": "bytes",
           "Content-Range": `bytes ${start}-${end}/${stat.size}`,
           "Content-Length": String(end - start + 1),
+          ...cacheHeaders,
         });
         fs.createReadStream(filePath, { start, end }).pipe(res);
         return;
@@ -77,6 +85,7 @@ function startServer() {
       res.writeHead(200, {
         "Content-Type": contentType,
         "Content-Length": String(stat.size),
+        ...cacheHeaders,
         ...(ext === ".mp4" || ext === ".mp3" ? { "Accept-Ranges": "bytes" } : {}),
       });
       fs.createReadStream(filePath).pipe(res);
@@ -290,6 +299,28 @@ try {
       JSON.stringify(homeFontReqs)
     );
 
+    const homeSpecRules = await page.evaluate(() => {
+      const el = document.querySelector('script[type="speculationrules"]');
+      return el ? JSON.parse(el.textContent || "{}") : null;
+    });
+    assert(
+      homeSpecRules &&
+        Array.isArray(homeSpecRules.prefetch) &&
+        Array.isArray(homeSpecRules.prerender) &&
+        JSON.stringify(homeSpecRules).includes("/works/*") &&
+        JSON.stringify(homeSpecRules).includes("/works/*.md"),
+      "homepage defines valid speculationrules for /works/* excluding /works/*.md",
+      JSON.stringify(homeSpecRules)
+    );
+
+    const homeSpriteReqs = await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .map((e) => e.name)
+        .filter((n) => n.includes("/sprite-"))
+    );
+    assert(homeSpriteReqs.length === 0, "homepage cold load downloads ZERO sprite files", JSON.stringify(homeSpriteReqs));
+
     const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     assert(bodyBg === "rgb(0, 0, 0)", "homepage canvas is pure cinema black #000", bodyBg);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "desktop-home-top.png") });
@@ -315,7 +346,12 @@ try {
         hasRoster: document.querySelectorAll(".roster-item img").length,
         hasVideo: document.querySelector("video[data-showcase-reel]") !== null,
         videoPreload: document.querySelector("video[data-showcase-reel]")?.getAttribute("preload") ?? null,
-        videoPoster: document.querySelector("video[data-showcase-reel]")?.getAttribute("poster") ?? null,
+        videoPoster:
+          document.querySelector("video[data-showcase-reel]")?.getAttribute("poster") ??
+          document.querySelector("video[data-showcase-reel]")?.getAttribute("data-poster-webp") ??
+          null,
+        videoDataPosterAvif:
+          document.querySelector("video[data-showcase-reel]")?.getAttribute("data-poster-avif") ?? null,
         hasAudio: document.querySelector("audio[data-audio-el]") !== null,
         audioPreload: document.querySelector("audio[data-audio-el]")?.getAttribute("preload") ?? null,
       }));
@@ -323,8 +359,45 @@ try {
       assert(!structure.themeToggle, `${wp.slug} hides inner light/dark toggle`);
       assert(wp.hasSprites ? structure.hasHeroSprites >= 1 : structure.hasHeroSprites === 0, `${wp.slug} hero sprites match`, String(structure.hasHeroSprites));
       assert(wp.hasRoster ? structure.hasRoster >= 3 : structure.hasRoster === 0, `${wp.slug} roster matches`, String(structure.hasRoster));
-      assert(wp.hasReel ? structure.hasVideo && structure.videoPreload === "none" && !!structure.videoPoster : !structure.hasVideo, `${wp.slug} video reel preload="none" & poster`, JSON.stringify(structure));
+      assert(
+        wp.hasReel
+          ? structure.hasVideo &&
+              structure.videoPreload === "none" &&
+              !!structure.videoPoster &&
+              !!structure.videoDataPosterAvif
+          : !structure.hasVideo,
+        `${wp.slug} video reel preload="none" & deferred posters`,
+        JSON.stringify(structure)
+      );
       assert(wp.hasAudio ? structure.hasAudio && structure.audioPreload === "none" : !structure.hasAudio, `${wp.slug} audio preview preload="none"`, JSON.stringify(structure));
+
+      // Wait briefly for deferred AVIF poster fetch on above-fold desktop reels before screenshotting
+      if (wp.hasReel) {
+        const expectedPosterPath = `/media/${wp.slug}-poster.avif`;
+        await page.waitForFunction(
+          (posterPath) => {
+            const v = document.querySelector("video[data-showcase-reel]");
+            if (!v || v.getAttribute("poster") !== posterPath) return false;
+            return performance
+              .getEntriesByType("resource")
+              .some((e) => e.name.endsWith(posterPath));
+          },
+          expectedPosterPath,
+          { timeout: 2000 }
+        );
+        await page.waitForTimeout(150);
+        const posterFetched = await page.evaluate(
+          (posterPath) =>
+            performance
+              .getEntriesByType("resource")
+              .some((e) => e.name.endsWith(posterPath)),
+          expectedPosterPath
+        );
+        assert(
+          posterFetched,
+          `1440x900 ${wp.slug} actually fetches ${expectedPosterPath} above fold before scroll`
+        );
+      }
 
       // Save hero/fold screenshot
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, `desktop-work-${wp.fileTag}.png`) });
@@ -340,7 +413,43 @@ try {
       );
       assert(brokenImgs.length === 0, `1440x900 ${wp.slug} all images decoded`, JSON.stringify(brokenImgs));
 
+      if (wp.hasSprites) {
+        const spriteStates = await page.evaluate(() =>
+          [...document.querySelectorAll(".work-hero-sprite-inner img, .roster-portrait img")].map((img) => {
+            const cs = getComputedStyle(img);
+            return {
+              src: img.currentSrc,
+              nw: img.naturalWidth,
+              opacity: cs.opacity,
+              filter: cs.filter,
+              ready: img.classList.contains("is-ready"),
+            };
+          })
+        );
+        assert(
+          spriteStates.length > 0 &&
+            spriteStates.every(
+              (s) =>
+                s.nw > 0 &&
+                s.src.endsWith(".avif") &&
+                s.opacity === "1" &&
+                s.filter.includes("drop-shadow") &&
+                s.ready
+            ),
+          `1440x900 ${wp.slug} all hero & roster sprites use AVIF, decoded, opacity=1, drop-shadow active`,
+          JSON.stringify(spriteStates)
+        );
+      }
+
       if (wp.hasReel) {
+        const hydratedPoster = await page.evaluate(() =>
+          document.querySelector("video[data-showcase-reel]")?.getAttribute("poster") ?? ""
+        );
+        assert(
+          hydratedPoster.endsWith(".avif"),
+          `${wp.slug} video poster hydrated to AVIF after hero/scroll`,
+          hydratedPoster
+        );
         const toggleBtn = page.locator("[data-reel-toggle]");
         await toggleBtn.scrollIntoViewIfNeeded();
         await page.waitForTimeout(300);
@@ -580,6 +689,144 @@ try {
     assert(m.smallTargets.length === 0, "844x390 landscape work zero small targets");
     assert(m.tinyTexts.length === 0, "844x390 landscape work zero tiny texts");
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "mobile-844-work-landscape.png") });
+    await ctx.close();
+  }
+
+  // 5. Stall / Black-box regression test on /works/fireworks-1999/
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    let releaseSprite;
+    const holdPromise = new Promise((r) => {
+      releaseSprite = r;
+    });
+    const spriteDiskPath = path.join(
+      DIST_DIR,
+      "images/showcase/fireworks-1999/sprite-baicai_winter_smile.avif"
+    );
+    const spriteBytes = fs.readFileSync(spriteDiskPath);
+
+    await page.route("**/images/showcase/fireworks-1999/sprite-baicai_winter_smile.avif", async (route) => {
+      await holdPromise;
+      await route.fulfill({
+        status: 200,
+        contentType: "image/avif",
+        headers: { "Cache-Control": "public, max-age=3600" },
+        body: spriteBytes,
+      });
+    });
+
+    await page.goto(`${baseUrl}/works/fireworks-1999/`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(300);
+    const stalledState = await page.evaluate(() => {
+      const img = document.querySelector(".work-hero-sprite-inner img");
+      if (!img) return null;
+      const cs = getComputedStyle(img);
+      return { opacity: cs.opacity, filter: cs.filter, ready: img.classList.contains("is-ready") };
+    });
+    assert(
+      stalledState && stalledState.opacity === "0" && stalledState.filter === "none" && !stalledState.ready,
+      "stalled hero sprite hides opacity=0 and filter=none (zero black box)",
+      JSON.stringify(stalledState)
+    );
+
+    releaseSprite();
+    await page.waitForFunction(() => {
+      const img = document.querySelector(".work-hero-sprite-inner img");
+      return img && img.classList.contains("is-ready") && getComputedStyle(img).opacity === "1";
+    }, { timeout: 5000 });
+    const recoveredState = await page.evaluate(() => {
+      const img = document.querySelector(".work-hero-sprite-inner img");
+      const cs = getComputedStyle(img);
+      return { opacity: cs.opacity, filter: cs.filter, nw: img.naturalWidth };
+    });
+    assert(
+      recoveredState.opacity === "1" &&
+        recoveredState.filter.includes("drop-shadow") &&
+        recoveredState.nw > 0,
+      "hero sprite reveals cleanly with drop-shadow once loaded",
+      JSON.stringify(recoveredState)
+    );
+    await ctx.close();
+  }
+
+  // 6. Priority waterfall + Warm cache instant-reveal + Resize/orientation anti-jitter
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Network.enable");
+    const reqs = [];
+    cdp.on("Network.requestWillBeSent", (e) => {
+      reqs.push({
+        path: e.request.url.replace(baseUrl, ""),
+        priority: e.request.initialPriority,
+      });
+    });
+
+    await page.goto(`${baseUrl}/works/fireworks-1999/`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(200);
+    const heroSpriteIdx = reqs.findIndex((r) => r.path.endsWith("/sprite-baicai_winter_smile.avif"));
+    const heroSpriteReq = heroSpriteIdx >= 0 ? reqs[heroSpriteIdx] : null;
+    const posterIdx = reqs.findIndex((r) => r.path.includes("fireworks-1999-poster"));
+    assert(
+      heroSpriteReq && heroSpriteReq.priority === "High" && (posterIdx === -1 || heroSpriteIdx < posterIdx),
+      "cold load prioritizes hero sprite AVIF as High before poster",
+      JSON.stringify(reqs.filter((r) => r.path.includes("sprite-") || r.path.includes("poster") || r.path.includes("covers/")))
+    );
+
+    // Resize & orientation anti-jitter test
+    const initialSrc = await page.evaluate(
+      () => document.querySelector(".work-hero-sprite-inner img")?.currentSrc || ""
+    );
+    const heroReqsBefore = reqs.filter((r) => r.path.includes("sprite-baicai_winter_smile")).length;
+    for (const vp of [
+      { width: 844, height: 390 },
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.waitForTimeout(120);
+      const cur = await page.evaluate(() => {
+        const img = document.querySelector(".work-hero-sprite-inner img");
+        return { src: img?.currentSrc || "", opacity: img ? getComputedStyle(img).opacity : "0" };
+      });
+      assert(
+        cur.src === initialSrc && cur.opacity === "1",
+        `resize ${vp.width}x${vp.height} keeps exact currentSrc & opacity=1`,
+        JSON.stringify(cur)
+      );
+    }
+    const heroReqsAfter = reqs.filter((r) => r.path.includes("sprite-baicai_winter_smile")).length;
+    assert(
+      heroReqsAfter === heroReqsBefore,
+      "resize/orientation triggers ZERO extra hero sprite requests",
+      `${heroReqsBefore} -> ${heroReqsAfter}`
+    );
+
+    // Warm cache instant-reveal test
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(50);
+    const warmState = await page.evaluate(() => {
+      const img = document.querySelector(".work-hero-sprite-inner img");
+      if (!img) return null;
+      const cs = getComputedStyle(img);
+      return {
+        ready: img.classList.contains("is-ready"),
+        instant: img.classList.contains("is-instant"),
+        opacity: cs.opacity,
+        filter: cs.filter,
+      };
+    });
+    assert(
+      warmState &&
+        warmState.ready &&
+        warmState.instant &&
+        warmState.opacity === "1" &&
+        warmState.filter.includes("drop-shadow"),
+      "warm cache reload reveals hero sprite synchronously (is-ready + is-instant)",
+      JSON.stringify(warmState)
+    );
     await ctx.close();
   }
 } finally {

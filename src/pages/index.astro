@@ -1,11 +1,36 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE_META, WORKS } from "../data/catalog";
-import { getCoverSources } from "../lib/media";
+import { WORK_SHOWCASES } from "../data/showcase";
+import { getCoverSources, getSpriteSources } from "../lib/media";
 import { buildHomeJsonLd } from "../lib/schema";
 
 const jsonLd = buildHomeJsonLd();
 const firstCoverSources = getCoverSources(WORKS[0].slug);
+const homeSpeculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: "/works/*" },
+          { not: { href_matches: "/works/*.md" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+  prerender: [
+    {
+      where: {
+        and: [
+          { href_matches: "/works/*" },
+          { not: { href_matches: "/works/*.md" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+});
 ---
 
 <BaseLayout
@@ -26,12 +51,23 @@ const firstCoverSources = getCoverSources(WORKS[0].slug);
     imagesizes="100vw"
     fetchpriority="high"
   />
+  <script
+    slot="head"
+    is:inline
+    type="speculationrules"
+    set:html={homeSpeculationRules}
+  />
 
   <h1 class="sr-only">{SITE_META.name} — {SITE_META.tagline}</h1>
 
   <section class="story-stack" aria-label="Lyra 互动视觉小说作品集">
     {WORKS.map((work, index) => {
       const coverSources = getCoverSources(work.slug);
+      const heroSprites = WORK_SHOWCASES[work.slug].heroSprites.map((layer) =>
+        getSpriteSources(work.slug, layer.id)
+      );
+      const warmupAvif = heroSprites.length ? heroSprites.map((s) => s.avif).join(",") : undefined;
+      const warmupWebp = heroSprites.length ? heroSprites.map((s) => s.webp).join(",") : undefined;
       const isHero = index === 0;
       const isSecond = index === 1;
       return (
@@ -41,7 +77,12 @@ const firstCoverSources = getCoverSources(WORKS[0].slug);
             data-flip-card={isHero ? undefined : ""}
             data-card-index={index}
           >
-            <a class="story-card-link" href={work.dossierPath}>
+            <a
+              class="story-card-link"
+              href={work.dossierPath}
+              data-warmup-avif={warmupAvif}
+              data-warmup-webp={warmupWebp}
+            >
               <picture class="story-card-media">
                 <source type="image/avif" srcset={coverSources.avifSrcset} sizes="100vw" />
                 <source type="image/webp" srcset={coverSources.webpSrcset} sizes="100vw" />
@@ -147,6 +188,43 @@ const firstCoverSources = getCoverSources(WORKS[0].slug);
           }
         });
       }, 1800);
+    }
+
+    // Fallback hero-sprite warmup for browsers without Speculation Rules (Safari / Firefox)
+    const supportsSpeculation =
+      typeof HTMLScriptElement !== "undefined" &&
+      typeof (HTMLScriptElement as typeof HTMLScriptElement & { supports?: (t: string) => boolean }).supports === "function" &&
+      (HTMLScriptElement as typeof HTMLScriptElement & { supports: (t: string) => boolean }).supports("speculationrules");
+    const saveData = Boolean(
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    );
+    if (!supportsSpeculation && !saveData) {
+      const warmed = new Set<string>();
+      const warmCard = (link: HTMLAnchorElement) => {
+        const useAvif = Boolean(
+          document.querySelector<HTMLImageElement>(".story-card-img")?.currentSrc.endsWith(".avif")
+        );
+        const list = (useAvif ? link.dataset.warmupAvif : link.dataset.warmupWebp) || "";
+        if (!list) return;
+        for (const rawUrl of list.split(",")) {
+          const url = rawUrl.trim();
+          if (!url || warmed.has(url)) continue;
+          warmed.add(url);
+          const img = new Image();
+          img.decoding = "async";
+          img.src = url;
+        }
+      };
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(".story-card-link")) {
+        link.addEventListener(
+          "pointerenter",
+          (e) => {
+            if (e.pointerType === "mouse") warmCard(link);
+          },
+          { passive: true }
+        );
+        link.addEventListener("touchstart", () => warmCard(link), { passive: true });
+      }
     }
   </script>
 </BaseLayout>

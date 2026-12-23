@@ -669,6 +669,27 @@ body[data-page="work"] .site-footer {
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
 }
 
+html.js-hero-sprite-gate .work-hero-sprite-inner img:not(.is-ready) {
+  opacity: 0;
+  filter: none;
+}
+
+html.js-hero-sprite-gate .work-hero-sprite-inner img.is-ready {
+  opacity: 1;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.18s ease-out;
+}
+
+html.js-hero-sprite-gate .work-hero-sprite-inner img.is-instant {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-hero-sprite-gate .work-hero-sprite-inner img.is-ready {
+    transition: none;
+  }
+}
+
 .work-hero-sprite.slot-left {
   left: clamp(2%, 11vw, 14%);
 }
@@ -1295,6 +1316,27 @@ html.js-reveal-ready .work-roster-band.is-revealed {
   object-fit: contain;
   object-position: bottom center;
   filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.44));
+}
+
+html.js-hero-sprite-gate .roster-portrait img:not(.is-ready) {
+  opacity: 0;
+  filter: none;
+}
+
+html.js-hero-sprite-gate .roster-portrait img.is-ready {
+  opacity: 1;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.44));
+  transition: opacity 0.2s ease-out;
+}
+
+html.js-hero-sprite-gate .roster-portrait img.is-instant {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-hero-sprite-gate .roster-portrait img.is-ready {
+    transition: none;
+  }
 }
 
 .roster-name {
