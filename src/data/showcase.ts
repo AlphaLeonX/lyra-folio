@@ -113,7 +113,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       {
         id: "netcafe",
         eyebrow: "01 · 2011.03 广州",
-        title: "一帖沉海",
+        title: "石沉大海的求助帖",
         copy: [
           "岭南回南天阴雨未停。走投无路的母亲发起求助帖，几天过去，帖子沉在无人问津的角落。",
         ],
@@ -123,7 +123,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       {
         id: "desk",
         eyebrow: "02 · 同一晚",
-        title: "棋盘上的推手",
+        title: "棋盘 & 推手",
         copy: [
           "几公里外的出租屋里，小版主陆金川盯着发白的显示器沉思。既然安静地求救没人听见，他打算亲手造一场让全城停步的风暴。",
         ],
@@ -143,7 +143,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       {
         id: "boomerang",
         eyebrow: "04 · 2011—2026",
-        title: "十五年的回旋镖",
+        title: "十五年后的回旋镖",
         copy: [
           "横跨十五年的多重视角叙事，不替谁辩护，也不给谁定罪。",
         ],
@@ -154,7 +154,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         layout: "diptych",
       },
     ],
-    rosterTitle: "风暴里的四双眼睛",
+    rosterTitle: "风暴里的四个视角",
     rosterSubtitle: "同一件事，不同的视角。",
     roster: [
       { id: "lin_padded_weary", name: "林秀兰", role: "求助母亲" },
@@ -209,7 +209,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "01 · 1998 深秋",
         title: "桌洞里的纸条",
         copy: [
-          "北方小城重点高中的晚自习，一张字迹歪扭的小纸条从邻桌滑过来，拉开了两个高三生笨拙又滚烫的十七岁。",
+          "晚自习教室课桌下的悄悄握手。",
         ],
         alt: "晚自习教室课桌下悄悄握手的少年与白菜",
         layout: "right",
