@@ -105,6 +105,120 @@ export const SITE_META = {
 
 export const WORKS: readonly WorkEntry[] = [
   {
+    vol: "VOL.02",
+    year: 2008,
+    slug: "still-2008",
+    status: "published",
+    title: "七年了，我还是很想你",
+    shortTitle: "七年了，我还是很想你",
+    englishTitle: "7 Years, Still",
+    subpath: "/7-still/",
+    playUrl: "https://lyra.yaology.com/7-still/",
+    dossierPath: "/works/still-2008/",
+    dossierUrl: "https://lyra.yaology.com/works/still-2008/",
+    markdownPath: "/works/still-2008.md",
+    markdownUrl: "https://lyra.yaology.com/works/still-2008.md",
+    coverImage: "/images/covers/still-2008.webp",
+    coverAlt: "夕阳映照下重庆老居民楼楼梯转角处的女孩肖像插画",
+    ogImage: "https://lyra.yaology.com/images/og/still-2008.jpg",
+    era: "2004—2015",
+    temporalCoverage: "2004/2015",
+    genreTag: "贴吧旧帖 · 文学改编",
+    genreSchema: ["Interactive Fiction", "Visual Novel", "Literary Adaptation"],
+    accentDark: "#D99B52",
+    accentLight: "#8E5A1E",
+    cardSubtitle: "有些事情以为会淡忘，其实它一直都在。",
+    coverFocal: "55% 22%",
+    epigraph: "我一直以为 7 年了，已经够久了，有些事情应该会淡忘了，只是每当我开始回忆我还是会很难受，有些事情它一直都在。",
+    sourceBasis: "忠于 2015 年 5 月百度贴吧·曼联吧「衫玔」原帖（142 段）",
+    answerFirstSummary:
+      "《七年了，我还是很想你（7 Years, Still）》是 Lyra（天琴座）收录的第二部免费网页互动视觉小说，改编自 2015 年 5 月百度贴吧·曼联吧作者「衫玔」的连载原帖（共 142 段）。故事穿插 2015 年深夜发帖与 2004—2011 年在重庆、四川、江苏、上海的往事，共 6 幕、22 张插画、29 张背景与 10 件可收集旧物。本作沿用原帖单一结局，不做架空改写。",
+    synopsisParagraphs: [
+      "2015 年 5 月一个深夜，作者在空无一人的办公室里注册了个小号，把藏了七年的事写在了曼联吧。故事从 2004 年他去重庆读研写起：和她合租同一套房子，一起吃必胜客、看《哈利·波特》，雨夜发烧打点滴时分着一副耳机听《夜曲》，还有周二过斑马线时她突然挽过来的手。",
+      "本作按原帖走向，只有一个结局，不额外编造“避开 2008 年五月”的支线。阅读中的选择只影响对话细节和 10 件旧物的收集，不改写结局本身。",
+    ],
+    provenanceNotes: [
+      "严格忠于 2015 年 5 月百度贴吧·曼联吧作者「衫玔」连载原帖（共 142 段），女主角全程按原文只称作「她」，未擅自杜撰姓名。",
+      "2008 年 5 月 12 日节点采用克制的调频电台静默留白处理，不做灾难惨景画面与过度煽情。",
+      "保留 2015 年连载时“第 116 楼被系统删帖后截图补发”等真实网络论坛印记。",
+    ],
+    craftNotes: [
+      "美术采用暖棕石墨细线稿与轻薄水彩质感，特意与《一九九九》的赛璐璐青春画风拉开明显辨识度，杜绝角色撞脸。",
+      "配乐选用 5 轨 CC BY 4.0（PeriTune）与 BGMer 免费许可木吉他、电钢与回忆钢琴曲目，配合 3 轨 24 秒无缝循环环境声底与 Web Audio 拟真音效。",
+      "支持移动端竖屏分栏与横屏自适应阅读，并提供存档导出/合并备份码功能。",
+    ],
+    metrics: {
+      chaptersCount: 6,
+      cgCount: 22,
+      bgCount: 29,
+      propsCount: 10,
+      endingsSummary: "单一既定终点（含 3 维隐藏细腻度与 10 件可收集信物）",
+      audioSummary: "5 轨原声 BGM（PeriTune CC BY 4.0 / BGMer）+ 3 轨无缝环境循环 + Web Audio 交互音效",
+      readingTime: "约 30—45 分钟",
+      unlockableSummary: "通关后解锁原帖 142 段典藏阅读",
+    },
+    chapters: [
+      { number: "第一幕", title: "雾都与 03 年球衣", era: "2004.08 – 2005.08" },
+      { number: "第二幕", title: "两张钥匙与《夜曲》", era: "2005.10 – 2005.11" },
+      { number: "第三幕", title: "醋味炒饭与周二路口", era: "2005.12 – 2006.10" },
+      { number: "第四幕", title: "四川的阴天与先行的机票", era: "2006.11 – 2007.11" },
+      { number: "第五幕", title: "跨年素戒与江阴大桥", era: "2007.12 – 2008.05" },
+      { number: "终幕", title: "七年了，我还是很想你", era: "2008.06 – 2015.05" },
+    ],
+    faqs: [
+      {
+        question: "《七年了，我还是很想你》改编自哪个帖子？",
+        answer:
+          "改编自 2015 年 5 月发布于百度贴吧·曼联吧、作者「衫玔」撰写的真实回忆连载原帖（共整理为 142 段）。",
+      },
+      {
+        question: "玩家可以通过选不同选项改写结局吗？",
+        answer:
+          "不能。本作坚持单一既定终点，不架空避开 2008 年五月的现实失去。支线选择只影响旅途细节、隐藏情感维度与 10 件时代信物的收集完整度。",
+      },
+      {
+        question: "通关后有什么额外内容？",
+        answer:
+          "走完终幕后，可解锁原帖 142 段典藏阅读模式，对照阅读原帖文本与互动改编插画。",
+      },
+      {
+        question: "本作的配乐来源是什么？",
+        answer:
+          "5 轨背景配乐来自 PeriTune（CC BY 4.0 授权：Guitar_Gentle、Memories2、Guitar_Melancholy2、Recollection）与 BGMer（Chilled Cow – Cleek Midnight），环境声底含 Public Domain 田野录音与程序合成无缝循环。",
+      },
+    ],
+    references: [
+      {
+        label: "PeriTune (CC BY 4.0)",
+        url: "https://peritune.com",
+        note: "本作 4 轨木吉他与钢琴配乐授权来源",
+      },
+      {
+        label: "BGMer",
+        url: "https://bgmer.net",
+        note: "本作 2015 深夜电钢主题曲来源",
+      },
+      {
+        label: "Creative Commons BY 4.0",
+        url: "https://creativecommons.org/licenses/by/4.0/",
+        note: "署名许可协议正文",
+      },
+    ],
+    datePublished: "2026-12-11",
+    dateModified: "2026-12-16",
+    bookmark: {
+      kind: "still-2008",
+      keys: [
+        "still_2008_progress_v1",
+        "still_2008_auto_v1",
+        "still_2008_slots_v1",
+      ],
+      totalChapters: 6,
+      totalCgs: 22,
+      totalProps: 10,
+    },
+  },
+  {
     vol: "VOL.03",
     year: 2009,
     slug: "morse-2009",
@@ -426,121 +540,7 @@ export const WORKS: readonly WorkEntry[] = [
       totalChapters: 6,
       totalCgs: 33,
     },
-  },
-  {
-    vol: "VOL.02",
-    year: 2008,
-    slug: "still-2008",
-    status: "published",
-    title: "七年了，我还是很想你",
-    shortTitle: "七年了，我还是很想你",
-    englishTitle: "7 Years, Still",
-    subpath: "/7-still/",
-    playUrl: "https://lyra.yaology.com/7-still/",
-    dossierPath: "/works/still-2008/",
-    dossierUrl: "https://lyra.yaology.com/works/still-2008/",
-    markdownPath: "/works/still-2008.md",
-    markdownUrl: "https://lyra.yaology.com/works/still-2008.md",
-    coverImage: "/images/covers/still-2008.webp",
-    coverAlt: "夕阳映照下重庆老居民楼楼梯转角处的女孩肖像插画",
-    ogImage: "https://lyra.yaology.com/images/og/still-2008.jpg",
-    era: "2004—2015",
-    temporalCoverage: "2004/2015",
-    genreTag: "贴吧旧帖 · 文学改编",
-    genreSchema: ["Interactive Fiction", "Visual Novel", "Literary Adaptation"],
-    accentDark: "#D99B52",
-    accentLight: "#8E5A1E",
-    cardSubtitle: "有些事情以为会淡忘，其实它一直都在。",
-    coverFocal: "55% 22%",
-    epigraph: "我一直以为 7 年了，已经够久了，有些事情应该会淡忘了，只是每当我开始回忆我还是会很难受，有些事情它一直都在。",
-    sourceBasis: "忠于 2015 年 5 月百度贴吧·曼联吧「衫玔」原帖（142 段）",
-    answerFirstSummary:
-      "《七年了，我还是很想你（7 Years, Still）》是 Lyra（天琴座）收录的第二部免费网页互动视觉小说，改编自 2015 年 5 月百度贴吧·曼联吧作者「衫玔」的连载原帖（共 142 段）。故事穿插 2015 年深夜发帖与 2004—2011 年在重庆、四川、江苏、上海的往事，共 6 幕、22 张插画、29 张背景与 10 件可收集旧物。本作沿用原帖单一结局，不做架空改写。",
-    synopsisParagraphs: [
-      "2015 年 5 月一个深夜，作者在空无一人的办公室里注册了个小号，把藏了七年的事写在了曼联吧。故事从 2004 年他去重庆读研写起：和她合租同一套房子，一起吃必胜客、看《哈利·波特》，雨夜发烧打点滴时分着一副耳机听《夜曲》，还有周二过斑马线时她突然挽过来的手。",
-      "本作按原帖走向，只有一个结局，不额外编造“避开 2008 年五月”的支线。阅读中的选择只影响对话细节和 10 件旧物的收集，不改写结局本身。",
-    ],
-    provenanceNotes: [
-      "严格忠于 2015 年 5 月百度贴吧·曼联吧作者「衫玔」连载原帖（共 142 段），女主角全程按原文只称作「她」，未擅自杜撰姓名。",
-      "2008 年 5 月 12 日节点采用克制的调频电台静默留白处理，不做灾难惨景画面与过度煽情。",
-      "保留 2015 年连载时“第 116 楼被系统删帖后截图补发”等真实网络论坛印记。",
-    ],
-    craftNotes: [
-      "美术采用暖棕石墨细线稿与轻薄水彩质感，特意与《一九九九》的赛璐璐青春画风拉开明显辨识度，杜绝角色撞脸。",
-      "配乐选用 5 轨 CC BY 4.0（PeriTune）与 BGMer 免费许可木吉他、电钢与回忆钢琴曲目，配合 3 轨 24 秒无缝循环环境声底与 Web Audio 拟真音效。",
-      "支持移动端竖屏分栏与横屏自适应阅读，并提供存档导出/合并备份码功能。",
-    ],
-    metrics: {
-      chaptersCount: 6,
-      cgCount: 22,
-      bgCount: 29,
-      propsCount: 10,
-      endingsSummary: "单一既定终点（含 3 维隐藏细腻度与 10 件可收集信物）",
-      audioSummary: "5 轨原声 BGM（PeriTune CC BY 4.0 / BGMer）+ 3 轨无缝环境循环 + Web Audio 交互音效",
-      readingTime: "约 30—45 分钟",
-      unlockableSummary: "通关后解锁原帖 142 段典藏阅读",
-    },
-    chapters: [
-      { number: "第一幕", title: "雾都与 03 年球衣", era: "2004.08 – 2005.08" },
-      { number: "第二幕", title: "两张钥匙与《夜曲》", era: "2005.10 – 2005.11" },
-      { number: "第三幕", title: "醋味炒饭与周二路口", era: "2005.12 – 2006.10" },
-      { number: "第四幕", title: "四川的阴天与先行的机票", era: "2006.11 – 2007.11" },
-      { number: "第五幕", title: "跨年素戒与江阴大桥", era: "2007.12 – 2008.05" },
-      { number: "终幕", title: "七年了，我还是很想你", era: "2008.06 – 2015.05" },
-    ],
-    faqs: [
-      {
-        question: "《七年了，我还是很想你》改编自哪个帖子？",
-        answer:
-          "改编自 2015 年 5 月发布于百度贴吧·曼联吧、作者「衫玔」撰写的真实回忆连载原帖（共整理为 142 段）。",
-      },
-      {
-        question: "玩家可以通过选不同选项改写结局吗？",
-        answer:
-          "不能。本作坚持单一既定终点，不架空避开 2008 年五月的现实失去。支线选择只影响旅途细节、隐藏情感维度与 10 件时代信物的收集完整度。",
-      },
-      {
-        question: "通关后有什么额外内容？",
-        answer:
-          "走完终幕后，可解锁原帖 142 段典藏阅读模式，对照阅读原帖文本与互动改编插画。",
-      },
-      {
-        question: "本作的配乐来源是什么？",
-        answer:
-          "5 轨背景配乐来自 PeriTune（CC BY 4.0 授权：Guitar_Gentle、Memories2、Guitar_Melancholy2、Recollection）与 BGMer（Chilled Cow – Cleek Midnight），环境声底含 Public Domain 田野录音与程序合成无缝循环。",
-      },
-    ],
-    references: [
-      {
-        label: "PeriTune (CC BY 4.0)",
-        url: "https://peritune.com",
-        note: "本作 4 轨木吉他与钢琴配乐授权来源",
-      },
-      {
-        label: "BGMer",
-        url: "https://bgmer.net",
-        note: "本作 2015 深夜电钢主题曲来源",
-      },
-      {
-        label: "Creative Commons BY 4.0",
-        url: "https://creativecommons.org/licenses/by/4.0/",
-        note: "署名许可协议正文",
-      },
-    ],
-    datePublished: "2026-12-11",
-    dateModified: "2026-12-16",
-    bookmark: {
-      kind: "still-2008",
-      keys: [
-        "still_2008_progress_v1",
-        "still_2008_auto_v1",
-        "still_2008_slots_v1",
-      ],
-      totalChapters: 6,
-      totalCgs: 22,
-      totalProps: 10,
-    },
-  },
+  }
 ];
 
 export const HOME_FAQS: readonly FaqEntry[] = [
