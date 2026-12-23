@@ -169,7 +169,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       durationLabel: "0:20",
     },
     footerBoundaryNote:
-      "取材自 2011—2025 年间真实公共舆论与基层纪实事件，人物、平台与部分场景均作化名与戏剧化处理 · 配乐 PeriTune (CC BY 4.0)",
+      "取材自 2011—2025 年间真实公共舆论与基层纪实事件，人物、平台与部分场景均作化名与戏剧化处理",
   },
   "fireworks-1999": {
     theme: {
@@ -219,7 +219,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "02 · 平安夜",
         title: "结冰的“圣水”",
         copy: [
-          "零下几度的县城教堂外，她鼓着脸戳着盆里结冰的泥水。那时候的冬天很冷，冷到呼出的白气都能替人藏住心事。",
+          "零下几度的县城教堂外，她鼓着脸戳着盆里结冰的泥水。那时候的冬天很冷，但十七岁的青春却是温暖的。",
         ],
         alt: "平安夜县城教堂外鼓着脸戳盆里结冰泥水的白菜",
         layout: "left",
