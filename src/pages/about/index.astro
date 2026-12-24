@@ -8,7 +8,7 @@ const jsonLd = buildAboutJsonLd();
 
 <BaseLayout
   title={`关于 Lyra — ${SITE_META.name}`}
-  description="Lyra（天琴座）互动视觉小说作品集的创作原则、本地优先隐私承诺、作品总览对照、常见问题与面向 AI 检索的开放协议清单。"
+  description="Lyra（天琴座）互动视觉小说作品集的创作原则、本地优先隐私承诺、作品总览对照与常见问题。"
   canonicalPath="/about/"
   markdownAlternate="/about.md"
   jsonLd={jsonLd}
@@ -23,10 +23,10 @@ const jsonLd = buildAboutJsonLd();
     </nav>
 
     <header class="dossier-hero">
-      <span class="eyebrow">ABOUT & OPEN PROTOCOL</span>
+      <span class="eyebrow">ABOUT</span>
       <h1 class="dossier-title">关于 Lyra · 天琴座</h1>
       <p class="answer-first-box">
-        Lyra（天琴座）是 Yaology 下的独立互动视觉小说作品集。收录的故事多来自早年网络帖子与真实公共事件，免费免安装、不用注册，同时向搜索引擎与 AI 检索提供结构化、无剧透的纯文本档案。
+        Lyra（天琴座）是 Yaology 下的独立互动视觉小说作品集。收录的故事多来自早年网络帖子与真实公共事件，打开浏览器即可免费免安装阅读，不用注册，也不上传存档。
       </p>
     </header>
 
@@ -114,52 +114,6 @@ const jsonLd = buildAboutJsonLd();
           </details>
         ))}
       </div>
-    </section>
-
-    <section class="prose-block" aria-labelledby="geo-heading">
-      <h2 id="geo-heading">质量护栏与开放协议</h2>
-      <p>
-        本站全部页面均为纯静态 HTML 直出，正文、作品规格、分幕索引与常见问题不依赖客户端脚本即可读取；已上线作品在构建阶段通过 Canopus 脚本统一检查剧本状态、资源清单与移动端多视口显示。
-      </p>
-      <div tabindex="0" role="region" aria-labelledby="geo-table-caption" class="table-wrapper">
-        <table class="data-table">
-          <caption id="geo-table-caption">Lyra 开放给搜索引擎与 AI Agent 的机器可读端点</caption>
-          <thead>
-            <tr>
-              <th scope="col">端点 / 机制</th>
-              <th scope="col">说明</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row"><a href="/llms.txt">/llms.txt</a></th>
-              <td>遵循 llmstxt.org 规范的精选目录导航索引。</td>
-            </tr>
-            <tr>
-              <th scope="row"><a href="/llms-full.txt">/llms-full.txt</a></th>
-              <td>单文件全量无剧透档案，适合 Agent 一次完整读取。</td>
-            </tr>
-            <tr>
-              <th scope="row"><a href="/catalog.json">/catalog.json</a></th>
-              <td>结构化作品集目录 JSON，涵盖规格、状态与分幕索引。</td>
-            </tr>
-            <tr>
-              <th scope="row"><a href="/sitemap.xml">/sitemap.xml</a></th>
-              <td>包含全部 HTML 详情页与已上线作品子路径的站点地图。</td>
-            </tr>
-            <tr>
-              <th scope="row">Accept: text/markdown</th>
-              <td>请求 <code>/</code>、<code>/about/</code> 或 <code>/works/&lt;slug&gt;/</code> 时按 HTTP 内容协商返回纯 Markdown 镜像，并附带 <code>Content-Signal</code> 与 <code>x-markdown-tokens</code>。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        当前公开作品集收录 4 部已上线作品（<code>morse-2009</code>、<code>fireworks-1999</code>、<code>still-2008</code>、<code>redline-2011</code>）。尚在早期规划中的内容暂不列入公开目录。
-      </p>
-      <p>
-        <a class="dossier-ref-link standalone-link" href="/about.md">查看本页纯 Markdown 镜像 →</a>
-      </p>
     </section>
   </article>
 </BaseLayout>

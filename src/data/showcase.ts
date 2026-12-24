@@ -375,8 +375,8 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       mp4Src: "/media/morse-2009-reel.mp4",
       posterWebp: "/media/morse-2009-poster.webp",
       posterAvif: "/media/morse-2009-poster.avif",
-      caption: "实机画面节选 · 含 2009 XP 桌面贴吧与拟物解密台互动",
-      ariaLabel: "二零零九·二十点整的真相 实机画面预览",
+      caption: "实机画面节选 · 2009 XP 桌面、QQ 聊天与摩斯解密台互动",
+      ariaLabel: "五次折叠 实机画面预览",
     },
     beats: [
       {
@@ -384,7 +384,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "01 · 2009.01.23 04:12",
         title: "凌晨四点的求助帖",
         copy: [
-          "速溶咖啡早凉透了，稿纸撕废了四张。楼道里静得只听见机箱风扇嗡嗡转，他在密码吧敲下《求救，我已经快想爆了。》。",
+          "速溶咖啡早凉透了，稿纸写废了好几张。屋里静得只听见机箱风扇嗡嗡响，他在密码吧敲下《求救，我已经快想爆了。》。",
         ],
         alt: "冬夜台灯下伏案对着笔记本与草稿纸思考的少年背侧插画",
         layout: "right",

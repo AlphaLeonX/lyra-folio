@@ -166,9 +166,9 @@ export function buildAboutJsonLd(): Record<string, unknown> {
         "@type": "AboutPage",
         "@id": `${SITE_META.url}/about/#webpage`,
         url: `${SITE_META.url}/about/`,
-        name: `关于 Lyra 与开放索引 — ${SITE_META.name}`,
+        name: `关于 Lyra — ${SITE_META.name}`,
         description:
-          "Lyra（天琴座）互动视觉小说作品集的创作原则、本地优先隐私承诺、作品总览对照、常见问题以及面向 AI 检索与引用的开放协议清单。",
+          "Lyra（天琴座）互动视觉小说作品集的创作原则、本地优先隐私承诺、作品总览对照与常见问题。",
         inLanguage: SITE_META.language,
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": SERIES_ID },

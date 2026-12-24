@@ -224,9 +224,9 @@ export const WORKS: readonly WorkEntry[] = [
     slug: "morse-2009",
     status: "published",
     badgeLabel: "最新卷",
-    title: "二零零九·二十点整的真相",
-    shortTitle: "二十点整的真相",
-    englishTitle: "Truth at 20:00, 2009",
+    title: "五次折叠",
+    shortTitle: "五次折叠",
+    englishTitle: "Five Folds",
     subpath: "/morse-2009/",
     playUrl: "https://lyra.yaology.com/morse-2009/",
     dossierPath: "/works/morse-2009/",
@@ -251,7 +251,7 @@ export const WORKS: readonly WorkEntry[] = [
     sourceBasis:
       "改编自 2009 年 1 月 23 日百度贴吧·密码吧真实帖《求救，我已经快想爆了。》",
     answerFirstSummary:
-      "《二零零九·二十点整的真相（Truth at 20:00, 2009）》是 Lyra（天琴座）最新上线的免费网页互动解谜视觉小说，改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》。全作以 2009 年 Windows XP 桌面与拟物道具还原从凌晨 04:12 到晚上 20:00 的十六小时接力破译，含 6 幕、5 张关键情绪 CG、5 张剧场背景与 4 张角色立绘，设 1 个真结局与 2 个隐藏分支结局，免费免安装、进度本地保存。",
+      "《五次折叠（Five Folds）》是 Lyra（天琴座）最新上线的免费网页互动解谜视觉小说，改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》。全作以 2009 年 Windows XP 桌面与拟物道具还原从凌晨 04:12 到晚上 20:00 的十六小时接力破译，含 6 幕、5 张关键情绪 CG、5 张剧场背景与 4 张角色立绘，设 1 个真结局与 2 个隐藏分支结局，免费免安装、进度本地保存。",
     synopsisParagraphs: [
       "2009 年腊月廿八凌晨四点，一名男生在百度贴吧·密码吧发出求助：他收到了一串怎么都解不开的电码，而对方只给了当天晚上二十点整的期限。",
       "从早上的第一条回复到傍晚的几轮走偏，素不相识的吧友一楼接一楼地帮忙试错、顺着线索往下查，一直接力到晚上八点。为保留未读体验，本档案页不剧透具体解法和谜底。",
@@ -286,7 +286,7 @@ export const WORKS: readonly WorkEntry[] = [
     ],
     faqs: [
       {
-        question: "《二零零九·二十点整的真相》现在可以玩了吗？",
+        question: "《五次折叠》现在可以玩了吗？",
         answer:
           "已经正式上线，可通过 https://lyra.yaology.com/morse-2009/ 免费免安装打开游玩，支持桌面与移动端浏览器，进度本地保存。",
       },
@@ -309,7 +309,7 @@ export const WORKS: readonly WorkEntry[] = [
       },
     ],
     datePublished: "2026-12-23",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     bookmark: {
       kind: "morse-2009",
       keys: ["morse_2009_save_v2", "morse_2009_save_v1"],
@@ -547,7 +547,7 @@ export const HOME_FAQS: readonly FaqEntry[] = [
   {
     question: "Lyra（天琴座）是什么项目？",
     answer:
-      "Lyra（天琴座）是 Yaology 下的独立互动视觉小说作品集，收录取材于早年网络帖子与真实公共事件的免费免安装网页故事书。目前已上线 4 部作品（《二零零九·二十点整的真相》《一九九九·六点整的烟花》《七年了，我还是很想你》《二零一一·红字与春寒》）。",
+      "Lyra（天琴座）是 Yaology 下的独立互动视觉小说作品集，收录取材于早年网络帖子与真实公共事件的免费免安装网页故事书。目前已上线 4 部作品（《七年了，我还是很想你》《五次折叠》《二零一一·红字与春寒》《一九九九·六点整的烟花》）。",
   },
   {
     question: "阅读这些互动小说需要下载 App、付费或注册吗？",

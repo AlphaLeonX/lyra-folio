@@ -83,22 +83,89 @@ const TARGET_WORKS = [
   },
   {
     slug: "morse-2009",
-    startPattern: /回到 2009 凌晨四点|继续腊月廿八那一天/,
-    durationSec: 11.5,
-    posterAt: "9.8",
-    events: [
-      { atMs: 1200, kind: "start" },
-      { atMs: 2100, kind: "advance" },
-      { atMs: 2900, kind: "advance" },
-      { atMs: 3700, kind: "advance" },
-      { atMs: 4500, kind: "advance" },
-      { atMs: 5300, kind: "advance" },
-      { atMs: 6300, kind: "advance" },
-      { atMs: 7300, kind: "advance" },
-      { atMs: 8300, kind: "advance" },
-    ],
-    doubleTapAdvance: true,
-    clickDialogueOnly: true,
+    durationSec: 17.5,
+    posterAt: "6.0",
+    checkTimes: ["1.0", "3.4", "6.0", "10.5", "16.0"],
+    preRecordSetup: async (page) => {
+      await page.evaluate(() => {
+        localStorage.setItem(
+          "morse_2009_save_v2",
+          JSON.stringify({
+            currentAct: "act1",
+            stageMode: "desktop",
+            activeSceneId: "scene2_noon",
+            activeBeatId: "s2_07",
+            storyFlags: {},
+            backlog: [],
+            solvedLayers: [],
+            completedQqRounds: [],
+            seenQqOpenings: [],
+            collectedClues: ["clue_initial_rules"],
+            excerptedFloors: [1],
+            triedHypotheses: [],
+            act3ValleyResolved: false,
+            act3SilentShown: false,
+            liveCountdownIndex: 0,
+            herReverseCompleted: false,
+            unlockedWaves: ["prologue", "act1"],
+            unlockedChapters: ["scene0_midnight_hook", "scene2_noon"],
+            unlockedEndings: [],
+            unlockedCgs: ["cg01"],
+            afterStoryUnlocked: false,
+            playerNote: "",
+          })
+        );
+      });
+      await page.reload({ waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.getByRole("button", { name: "继续腊月廿八那一天" }).click();
+      await page.waitForTimeout(700);
+    },
+    customScript: async (page, t0) => {
+      const waitUntil = async (ms) => {
+        const d = ms - (Date.now() - t0);
+        if (d > 0) await page.waitForTimeout(d);
+      };
+      const typingPill = page.locator('[data-qq-typing="true"]');
+
+      // 0 - 1.8s: Calm XP Desktop establishing shot
+      await waitUntil(1800);
+      await page.getByRole("button", { name: /打开 QQ 聊天窗|QQ 2009/ }).first().click();
+
+      // 1.8 - 4.6s: Show QQ opening "对方正在输入..." clearly
+      await waitUntil(4600);
+      if (await typingPill.isVisible().catch(() => false)) {
+        await typingPill.click();
+      }
+
+      // 4.6 - 6.9s: Calm pause to read her 12:12:08 message and both reply choices
+      await waitUntil(6900);
+      await page.getByRole("button", { name: /老实求提示/ }).click();
+
+      // 6.9 - 9.8s: Player message + typing pause before her playful reply
+      await waitUntil(9800);
+      if (await typingPill.isVisible().catch(() => false)) {
+        await typingPill.click();
+      }
+
+      // 9.8 - 11.8s: Calm pause to read her 12:12:59 reaction
+      await waitUntil(11800);
+      await page.locator("div.z-30").getByRole("button", { name: "关闭(C)" }).click();
+
+      // 12.4s: Open CipherWorkbench (Layer 1 Morse -> Digits, zero spoiler)
+      await waitUntil(12400);
+      await page.getByRole("button", { name: /密码精灵/ }).first().click();
+
+      // 14.0s: Solve token 1 (****- -> 4)
+      await waitUntil(14000);
+      await page.locator("div.z-30 .grid-cols-5 button", { hasText: "****-" }).click();
+
+      // 15.5s: Solve token 2 (*---- -> 1), stopping at 2/3 to avoid revealing full 22 digits
+      await waitUntil(15500);
+      await page.locator("div.z-30 .grid-cols-5 button", { hasText: "*----" }).click();
+
+      await waitUntil(17500);
+    },
   },
   {
     slug: "still-2008",
@@ -280,6 +347,9 @@ async function recordWork(chromium, target, onlySlugs) {
     await page.goto(baseUrl + "/", { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(600);
+    if (target.preRecordSetup) {
+      await target.preRecordSetup(page);
+    }
 
     let recording = true;
     cdp.on("Page.screencastFrame", (ev) => {
@@ -301,15 +371,19 @@ async function recordWork(chromium, target, onlySlugs) {
     });
 
     const totalMs = Math.round(target.durationSec * 1000);
-    for (let idx = 0; idx < target.events.length; idx++) {
-      const ev = target.events[idx];
-      const waitMs = ev.atMs - (Date.now() - t0);
-      if (waitMs > 0) await page.waitForTimeout(waitMs);
-      if (ev.kind === "start") {
-        const startBtn = page.getByRole("button", { name: target.startPattern }).first();
-        await startBtn.click({ timeout: 10000 }).catch(() => {});
-      } else {
-        await advanceBeat(page, target, idx + 1);
+    if (target.customScript) {
+      await target.customScript(page, t0);
+    } else {
+      for (let idx = 0; idx < target.events.length; idx++) {
+        const ev = target.events[idx];
+        const waitMs = ev.atMs - (Date.now() - t0);
+        if (waitMs > 0) await page.waitForTimeout(waitMs);
+        if (ev.kind === "start") {
+          const startBtn = page.getByRole("button", { name: target.startPattern }).first();
+          await startBtn.click({ timeout: 10000 }).catch(() => {});
+        } else {
+          await advanceBeat(page, target, idx + 1);
+        }
       }
     }
 
@@ -393,11 +467,13 @@ async function recordWork(chromium, target, onlySlugs) {
     .toFile(path.join(MEDIA_DIR, `${target.slug}-poster.avif`));
 
   // Full 1920x1080 PNG inspection frames
-  const checks = [
-    { t: "0.8", n: "1" },
-    { t: "5.2", n: "2" },
-    { t: "9.2", n: "3" },
-  ];
+  const checks = target.checkTimes
+    ? target.checkTimes.map((t, i) => ({ t, n: String(i + 1) }))
+    : [
+        { t: "0.8", n: "1" },
+        { t: "5.2", n: "2" },
+        { t: "9.2", n: "3" },
+      ];
   for (const c of checks) {
     const outPng = path.join(CHECK_DIR, `${target.slug}-${c.n}.png`);
     execFileSync(
@@ -406,7 +482,7 @@ async function recordWork(chromium, target, onlySlugs) {
       { stdio: "inherit" }
     );
   }
-  console.log(`[reel:${target.slug}] 1080p poster + 3 PNG check frames ready in ${CHECK_DIR}`);
+  console.log(`[reel:${target.slug}] 1080p poster + ${checks.length} PNG check frames ready in ${CHECK_DIR}`);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

@@ -125,7 +125,7 @@ for (const f of sourceFiles) {
   }
 }
 boldBlocks.push(
-  "天琴座关于作品总览对照表创作原则与隐私承诺常见问题质量护栏与开放协议未找到该页面"
+  "天琴座关于作品总览对照表创作原则与隐私承诺常见问题未找到该页面"
 );
 for (const ch of boldBlocks.join(" ")) {
   if (isSupportedGlyphChar(ch)) boldChars.add(ch);
