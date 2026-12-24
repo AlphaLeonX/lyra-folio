@@ -290,19 +290,31 @@ try {
     assert(m.firstStageH !== null && Math.abs(m.firstStageH - 576) <= 4, "1440x900 Card 1 height ~576px", `${m.firstStageH}px`);
     assert(m.secondStageTop !== null && m.secondStageTop < 900, "1440x900 Card 2 peeks above fold", `top=${m.secondStageTop}px`);
 
-    const homeFontReqs = await page.evaluate(() =>
-      performance
+    const homeFontCheck = await page.evaluate(() => ({
+      reqs: performance
         .getEntriesByType("resource")
         .map((e) => e.name)
         .filter((n) => n.includes("/fonts/"))
-        .map((n) => new URL(n).pathname)
+        .map((n) => new URL(n).pathname),
+      preloadHref:
+        document.querySelector('link[rel="preload"][as="font"]')?.getAttribute("href") ?? "",
+      navBrandTextShadow: (() => {
+        const el = document.querySelector(".nav-brand");
+        return el ? getComputedStyle(el).textShadow : "none";
+      })(),
+    }));
+    assert(
+      homeFontCheck.reqs.length === 1 &&
+        /^\/fonts\/lyra-serif-home\.[0-9a-f]{8}\.woff2$/.test(homeFontCheck.reqs[0]) &&
+        !homeFontCheck.reqs.some((r) => r.includes("lyra-serif-regular") || r.includes("lyra-serif-bold")) &&
+        homeFontCheck.preloadHref === homeFontCheck.reqs[0],
+      "1440x900 homepage downloads ONLY hashed lyra-serif-home.<hash>.woff2 matching preload href",
+      JSON.stringify(homeFontCheck)
     );
     assert(
-      homeFontReqs.includes("/fonts/lyra-serif-home.woff2") &&
-        !homeFontReqs.includes("/fonts/lyra-serif-regular.woff2") &&
-        !homeFontReqs.includes("/fonts/lyra-serif-bold.woff2"),
-      "1440x900 homepage downloads ONLY lyra-serif-home.woff2",
-      JSON.stringify(homeFontReqs)
+      homeFontCheck.navBrandTextShadow !== "none" && homeFontCheck.navBrandTextShadow.length > 0,
+      "1440x900 .nav-brand renders layered starlight glow text-shadow",
+      homeFontCheck.navBrandTextShadow
     );
 
     const homeSpecRules = await page.evaluate(() => {
@@ -352,56 +364,81 @@ try {
         hasRoster: document.querySelectorAll(".roster-item img").length,
         hasVideo: document.querySelector("video[data-showcase-reel]") !== null,
         videoPreload: document.querySelector("video[data-showcase-reel]")?.getAttribute("preload") ?? null,
+        videoSourceSrc:
+          document.querySelector("video[data-showcase-reel] source")?.getAttribute("src") ?? null,
         videoPoster:
-          document.querySelector("video[data-showcase-reel]")?.getAttribute("poster") ??
-          document.querySelector("video[data-showcase-reel]")?.getAttribute("data-poster-webp") ??
-          null,
+          document.querySelector("video[data-showcase-reel]")?.getAttribute("poster") ?? null,
+        videoDataPosterWebp:
+          document.querySelector("video[data-showcase-reel]")?.getAttribute("data-poster-webp") ?? null,
         videoDataPosterAvif:
           document.querySelector("video[data-showcase-reel]")?.getAttribute("data-poster-avif") ?? null,
         hasAudio: document.querySelector("audio[data-audio-el]") !== null,
         audioPreload: document.querySelector("audio[data-audio-el]")?.getAttribute("preload") ?? null,
+        audioSrc: document.querySelector("audio[data-audio-el]")?.getAttribute("src") ?? null,
       }));
       assert(structure.tables === 0 && structure.faqs === 0, `${wp.slug} removed spec tables & FAQ walls`, JSON.stringify(structure));
       assert(!structure.themeToggle, `${wp.slug} hides inner light/dark toggle`);
       assert(wp.hasSprites ? structure.hasHeroSprites >= 1 : structure.hasHeroSprites === 0, `${wp.slug} hero sprites match`, String(structure.hasHeroSprites));
       assert(wp.hasRoster ? structure.hasRoster >= 3 : structure.hasRoster === 0, `${wp.slug} roster matches`, String(structure.hasRoster));
+      const avifPosterRe = new RegExp(`^/media/${wp.slug}-poster\\.avif\\?v=[0-9a-f]{8}$`);
+      const webpPosterRe = new RegExp(`^/media/${wp.slug}-poster\\.webp\\?v=[0-9a-f]{8}$`);
+      const reelSrcRe = new RegExp(`^/media/${wp.slug}-reel\\.mp4\\?v=[0-9a-f]{8}$`);
+      const audioSrcRe = new RegExp(`^/media/${wp.slug}-preview\\.mp3\\?v=[0-9a-f]{8}$`);
       assert(
         wp.hasReel
           ? structure.hasVideo &&
               structure.videoPreload === "none" &&
-              !!structure.videoPoster &&
-              !!structure.videoDataPosterAvif
+              reelSrcRe.test(structure.videoSourceSrc ?? "") &&
+              webpPosterRe.test(structure.videoDataPosterWebp ?? "") &&
+              avifPosterRe.test(structure.videoDataPosterAvif ?? "") &&
+              (structure.videoPoster === null ||
+                avifPosterRe.test(structure.videoPoster) ||
+                webpPosterRe.test(structure.videoPoster))
           : !structure.hasVideo,
-        `${wp.slug} video reel preload="none" & deferred posters`,
+        `${wp.slug} video reel preload="none" & versioned posters/source`,
         JSON.stringify(structure)
       );
-      assert(wp.hasAudio ? structure.hasAudio && structure.audioPreload === "none" : !structure.hasAudio, `${wp.slug} audio preview preload="none"`, JSON.stringify(structure));
+      assert(
+        wp.hasAudio
+          ? structure.hasAudio &&
+              structure.audioPreload === "none" &&
+              audioSrcRe.test(structure.audioSrc ?? "")
+          : !structure.hasAudio,
+        `${wp.slug} audio preview preload="none" & versioned src`,
+        JSON.stringify(structure)
+      );
 
       // Wait briefly for deferred AVIF poster fetch on above-fold desktop reels before screenshotting
       if (wp.hasReel) {
-        const expectedPosterPath = `/media/${wp.slug}-poster.avif`;
+        const expectedPosterAttr = structure.videoDataPosterAvif ?? "";
         await page.waitForFunction(
-          (posterPath) => {
+          (posterAttr) => {
             const v = document.querySelector("video[data-showcase-reel]");
-            if (!v || v.getAttribute("poster") !== posterPath) return false;
+            if (!v || v.getAttribute("poster") !== posterAttr) return false;
             return performance
               .getEntriesByType("resource")
-              .some((e) => e.name.endsWith(posterPath));
+              .some((e) => {
+                const u = new URL(e.name);
+                return u.pathname + u.search === posterAttr;
+              });
           },
-          expectedPosterPath,
+          expectedPosterAttr,
           { timeout: 2000 }
         );
         await page.waitForTimeout(150);
         const posterFetched = await page.evaluate(
-          (posterPath) =>
+          (posterAttr) =>
             performance
               .getEntriesByType("resource")
-              .some((e) => e.name.endsWith(posterPath)),
-          expectedPosterPath
+              .some((e) => {
+                const u = new URL(e.name);
+                return u.pathname + u.search === posterAttr;
+              }),
+          expectedPosterAttr
         );
         assert(
           posterFetched,
-          `1440x900 ${wp.slug} actually fetches ${expectedPosterPath} above fold before scroll`
+          `1440x900 ${wp.slug} actually fetches ${expectedPosterAttr} above fold before scroll`
         );
       }
 
@@ -452,8 +489,8 @@ try {
           document.querySelector("video[data-showcase-reel]")?.getAttribute("poster") ?? ""
         );
         assert(
-          hydratedPoster.endsWith(".avif"),
-          `${wp.slug} video poster hydrated to AVIF after hero/scroll`,
+          hydratedPoster.split("?")[0].endsWith(".avif") && /\?v=[0-9a-f]{8}$/.test(hydratedPoster),
+          `${wp.slug} video poster hydrated to versioned AVIF after hero/scroll`,
           hydratedPoster
         );
         const toggleBtn = page.locator("[data-reel-toggle]");

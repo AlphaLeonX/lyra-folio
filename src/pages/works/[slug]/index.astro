@@ -6,6 +6,7 @@ import {
   getHeroBackdropSources,
   getBeatStillSources,
   getSpriteSources,
+  getVersionedMediaUrl,
 } from "../../../lib/media";
 import { buildWorkJsonLd } from "../../../lib/schema";
 
@@ -288,11 +289,11 @@ const workSpeculationRules = JSON.stringify({
               preload="none"
               width="1920"
               height="1080"
-              data-poster-avif={showcase.reel.posterAvif}
-              data-poster-webp={showcase.reel.posterWebp}
+              data-poster-avif={getVersionedMediaUrl(showcase.reel.posterAvif)}
+              data-poster-webp={getVersionedMediaUrl(showcase.reel.posterWebp)}
               aria-label={showcase.reel.ariaLabel}
             >
-              <source src={showcase.reel.mp4Src} type="video/mp4" />
+              <source src={getVersionedMediaUrl(showcase.reel.mp4Src)} type="video/mp4" />
             </video>
             <div class="reel-progress-track" aria-hidden="true">
               <div class="reel-progress-fill" data-reel-progress></div>
@@ -508,7 +509,7 @@ const workSpeculationRules = JSON.stringify({
           <div class="work-audio-strip" data-audio-player>
             <audio
               preload="none"
-              src={showcase.audioPreview.src}
+              src={getVersionedMediaUrl(showcase.audioPreview.src)}
               data-audio-el
             ></audio>
             <button
@@ -734,7 +735,8 @@ const workSpeculationRules = JSON.stringify({
           document.querySelector<HTMLImageElement>(".work-hero-bg-img")?.currentSrc || "";
         const spriteSrc =
           document.querySelector<HTMLImageElement>(".work-hero-sprite-inner img")?.currentSrc || "";
-        const useAvif = bgSrc.endsWith(".avif") || spriteSrc.endsWith(".avif");
+        const useAvif =
+          bgSrc.split("?")[0].endsWith(".avif") || spriteSrc.split("?")[0].endsWith(".avif");
         const nextPoster = useAvif ? reel.dataset.posterAvif : reel.dataset.posterWebp;
         if (nextPoster) reel.poster = nextPoster;
       };

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -47,9 +48,6 @@ const requiredArtifacts = [
   "og-cover.jpg",
   "favicon.svg",
   "manifest.webmanifest",
-  "fonts/lyra-serif-home.woff2",
-  "fonts/lyra-serif-regular.woff2",
-  "fonts/lyra-serif-bold.woff2",
   "media/redline-2011-reel.mp4",
   "media/redline-2011-poster.webp",
   "media/redline-2011-poster.avif",
@@ -117,16 +115,100 @@ for (const base of showcaseSprites) {
   }
 }
 
-// 2. Font size caps (home tier <= 45 KB, inner tiers <= 160 KB)
-for (const [fontName, capBytes] of [
-  ["lyra-serif-home.woff2", 45 * 1024],
-  ["lyra-serif-regular.woff2", 160 * 1024],
-  ["lyra-serif-bold.woff2", 160 * 1024],
+// 2. Content-hashed font assets, size caps, stale-file hygiene, and preload/@font-face parity
+function sha256Short(filePath) {
+  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex").slice(0, 8);
+}
+
+const fontManifestSrc = fs.readFileSync(path.join(ROOT, "src/data/fonts.generated.ts"), "utf8");
+const fontAssets = {};
+for (const m of fontManifestSrc.matchAll(/\b(home|regular|bold):\s*"([^"]+)"/g)) {
+  fontAssets[m[1]] = m[2];
+}
+const fontCaps = [
+  ["home", 45 * 1024],
+  ["regular", 160 * 1024],
+  ["bold", 160 * 1024],
+];
+for (const [key, capBytes] of fontCaps) {
+  const urlPath = fontAssets[key] ?? "";
+  const match = urlPath.match(new RegExp(`^/fonts/lyra-serif-${key}\\.([0-9a-f]{8})\\.woff2$`));
+  assert(Boolean(match), `FONT_ASSETS.${key} uses hashed filename`, urlPath);
+  if (match) {
+    const full = path.join(DIST_DIR, urlPath.slice(1));
+    assert(fs.existsSync(full), `hashed font exists: dist${urlPath}`);
+    if (fs.existsSync(full)) {
+      const actualHash = sha256Short(full);
+      assert(actualHash === match[1], `hashed font sha256 matches filename: ${urlPath}`, `actual=${actualHash}`);
+      const size = fs.statSync(full).size;
+      assert(size <= capBytes, `font size <= ${(capBytes / 1024).toFixed(0)}KB: ${urlPath} (${(size / 1024).toFixed(1)}KB)`);
+    }
+  }
+}
+const distFontFiles = fs.existsSync(path.join(DIST_DIR, "fonts"))
+  ? fs.readdirSync(path.join(DIST_DIR, "fonts")).filter((f) => f.endsWith(".woff2"))
+  : [];
+assert(
+  distFontFiles.length === 3,
+  "dist/fonts contains exactly 3 .woff2 files (no stale unhashed/old-hash fonts)",
+  JSON.stringify(distFontFiles)
+);
+const homeHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
+const preloadFontMatch = homeHtml.match(/<link[^>]*rel="preload"[^>]*as="font"[^>]*>/i);
+const preloadHrefMatch = preloadFontMatch?.[0].match(/href="([^"]+)"/i);
+const preloadHref = preloadHrefMatch?.[1] ?? "";
+assert(
+  preloadHref === fontAssets.home,
+  "dist/index.html font preload href equals FONT_ASSETS.home",
+  `preload=${preloadHref} manifest=${fontAssets.home}`
+);
+assert(
+  fontAssets.home ? homeHtml.includes(`url(${fontAssets.home})`) || homeHtml.includes(`url("${fontAssets.home}")`) : false,
+  "dist/index.html inlined @font-face references FONT_ASSETS.home",
+  fontAssets.home
+);
+
+// 2b. /media/* version manifest integrity and HTML ?v=<hash8> verification
+const mediaVersionsSrc = fs.readFileSync(path.join(ROOT, "src/data/media-versions.generated.ts"), "utf8");
+const mediaVersions = {};
+for (const m of mediaVersionsSrc.matchAll(/"(\/media\/[^"]+)":\s*"([0-9a-f]{8})"/g)) {
+  mediaVersions[m[1]] = m[2];
+}
+const publicMediaFiles = fs
+  .readdirSync(path.join(ROOT, "public/media"), { withFileTypes: true })
+  .filter((e) => e.isFile() && !e.name.startsWith("."))
+  .map((e) => e.name)
+  .sort();
+for (const name of publicMediaFiles) {
+  const key = `/media/${name}`;
+  const declared = mediaVersions[key];
+  assert(Boolean(declared), `MEDIA_VERSIONS contains ${key}`);
+  const distFile = path.join(DIST_DIR, "media", name);
+  if (declared && fs.existsSync(distFile)) {
+    const actual = sha256Short(distFile);
+    assert(actual === declared, `MEDIA_VERSIONS sha256 matches dist${key}`, `declared=${declared} actual=${actual}`);
+  }
+}
+for (const [slug, hasAudio] of [
+  ["redline-2011", true],
+  ["fireworks-1999", false],
+  ["still-2008", true],
+  ["morse-2009", false],
 ]) {
-  const full = path.join(DIST_DIR, "fonts", fontName);
-  if (fs.existsSync(full)) {
-    const size = fs.statSync(full).size;
-    assert(size <= capBytes, `font size <= ${(capBytes / 1024).toFixed(0)}KB: ${fontName} (${(size / 1024).toFixed(1)}KB)`);
+  const workHtml = fs.readFileSync(path.join(DIST_DIR, "works", slug, "index.html"), "utf8");
+  const expectedMedia = [
+    `/media/${slug}-reel.mp4`,
+    `/media/${slug}-poster.avif`,
+    `/media/${slug}-poster.webp`,
+    ...(hasAudio ? [`/media/${slug}-preview.mp3`] : []),
+  ];
+  for (const mediaPath of expectedMedia) {
+    const hash = mediaVersions[mediaPath];
+    const versioned = hash ? `${mediaPath}?v=${hash}` : mediaPath;
+    assert(
+      workHtml.includes(versioned),
+      `works/${slug}/index.html references versioned ${versioned}`
+    );
   }
 }
 

@@ -2,6 +2,7 @@
 import "../styles/tokens.css";
 import "../styles/editorial.css";
 import { SITE_META } from "../data/catalog";
+import { FONT_ASSETS } from "../data/fonts.generated";
 
 interface Props {
   title: string;
@@ -119,7 +120,7 @@ const initialThemeColor =
     <slot name="head" />
     <link
       rel="preload"
-      href="/fonts/lyra-serif-home.woff2"
+      href={FONT_ASSETS.home}
       as="font"
       type="font/woff2"
       crossorigin

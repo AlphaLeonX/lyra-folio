@@ -206,7 +206,7 @@ body[data-page="home"] .nav-back-btn {
   transform: translateX(-50%);
   min-width: 76px;
   min-height: 44px;
-  padding: 0 0.5rem;
+  padding: 0 0.5rem 0 calc(0.5rem + 0.18em);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -219,7 +219,11 @@ body[data-page="home"] .nav-back-btn {
   text-decoration: none;
   line-height: 1;
   white-space: nowrap;
-  transition: opacity 0.2s ease;
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.58),
+    0 0 14px rgba(255, 255, 255, 0.32),
+    0 0 26px rgba(246, 241, 211, 0.18);
+  transition: text-shadow 0.25s ease, color 0.25s ease;
 }
 
 .nav-brand-dot {
@@ -231,8 +235,19 @@ body[data-page="home"] .nav-back-btn {
   flex-shrink: 0;
 }
 
-.nav-brand:hover {
-  opacity: 0.85;
+.nav-brand:hover,
+.nav-brand:focus-visible {
+  color: #ffffff;
+  text-shadow:
+    0 0 8px rgba(255, 255, 255, 0.78),
+    0 0 18px rgba(255, 255, 255, 0.44),
+    0 0 32px rgba(246, 241, 211, 0.26);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-brand {
+    transition: none;
+  }
 }
 
 .nav-brand:focus-visible,

@@ -1,4 +1,5 @@
 import type { WorkSlug } from "../data/catalog";
+import { MEDIA_VERSIONS } from "../data/media-versions.generated";
 import { SPRITE_DIMS } from "../data/showcase-media.generated";
 
 export interface CoverSources {
@@ -51,6 +52,12 @@ export function getBeatStillSources(slug: WorkSlug, id: string): BeatStillSource
     webpSrcset: `${base}-640w.webp 640w, ${base}-1080w.webp 1080w`,
     fallback: `${base}-1080w.webp`,
   };
+}
+
+export function getVersionedMediaUrl(mediaPath: string): string {
+  const cleanPath = mediaPath.split("?")[0];
+  const hash = MEDIA_VERSIONS[cleanPath];
+  return hash ? `${cleanPath}?v=${hash}` : mediaPath;
 }
 
 export function getSpriteSources(slug: WorkSlug, id: string): SpriteSources {
