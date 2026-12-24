@@ -1025,34 +1025,51 @@ html.js-reveal-ready .work-roster-band.is-revealed {
   object-fit: cover;
 }
 
-.reel-toggle-btn {
+.reel-controls {
   position: absolute;
   right: 12px;
   bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reel-ctrl-btn {
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(10, 11, 14, 0.68);
+  background: rgba(10, 11, 14, 0.7);
   color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.18s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s ease;
 }
 
-.reel-toggle-btn:hover {
-  background: rgba(10, 11, 14, 0.88);
+.reel-ctrl-btn:hover {
+  background: rgba(10, 11, 14, 0.9);
+  border-color: color-mix(in srgb, var(--work-accent) 68%, rgba(255, 255, 255, 0.4));
+  color: var(--work-cream, #ffffff);
 }
 
-.reel-toggle-btn:active {
+.reel-ctrl-btn:active {
   transform: scale(0.95);
 }
 
-.reel-toggle-btn svg,
+.reel-ctrl-btn svg,
 .audio-toggle-btn svg {
   width: 18px;
   height: 18px;
@@ -1060,18 +1077,142 @@ html.js-reveal-ready .work-roster-band.is-revealed {
 }
 
 .reel-toggle-btn .icon-pause,
-.audio-toggle-btn .icon-pause {
+.audio-toggle-btn .icon-pause,
+.reel-fs-btn .icon-fs-exit {
   display: none;
 }
 
 .reel-toggle-btn.is-playing .icon-play,
-.audio-toggle-btn.is-playing .icon-play {
+.audio-toggle-btn.is-playing .icon-play,
+.reel-fs-btn.is-fullscreen .icon-fs-enter {
   display: none;
 }
 
 .reel-toggle-btn.is-playing .icon-pause,
-.audio-toggle-btn.is-playing .icon-pause {
+.audio-toggle-btn.is-playing .icon-pause,
+.reel-fs-btn.is-fullscreen .icon-fs-exit {
   display: block;
+}
+
+.reel-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.reel-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--work-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* Clear ancestor reveal animation/transform during fullscreen playback */
+html.is-reel-fullscreen .work-reel-section {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Keep :fullscreen, :-webkit-full-screen, and .is-pseudo-fullscreen in separate rule blocks */
+.work-reel-frame:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work-reel-frame:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work-reel-frame.is-pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #000000;
+  z-index: 300;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work-reel-frame:fullscreen .work-reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.work-reel-frame:-webkit-full-screen .work-reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.work-reel-frame.is-pseudo-fullscreen .work-reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.work-reel-frame:fullscreen .reel-controls {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.work-reel-frame:-webkit-full-screen .reel-controls {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.work-reel-frame.is-pseudo-fullscreen .reel-controls {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.work-reel-frame:fullscreen .reel-progress-track {
+  height: 3px;
+  bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.work-reel-frame:-webkit-full-screen .reel-progress-track {
+  height: 3px;
+  bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.work-reel-frame.is-pseudo-fullscreen .reel-progress-track {
+  height: 3px;
+  bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .work-reel-caption {

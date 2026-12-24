@@ -278,7 +278,7 @@ const workSpeculationRules = JSON.stringify({
     {showcase.reel && (
       <section class="work-reel-section" aria-label={showcase.reel.ariaLabel}>
         <div class="container-showcase">
-          <div class="work-reel-frame">
+          <div class="work-reel-frame" data-reel-frame>
             <video
               class="work-reel-video"
               data-showcase-reel
@@ -294,29 +294,65 @@ const workSpeculationRules = JSON.stringify({
             >
               <source src={showcase.reel.mp4Src} type="video/mp4" />
             </video>
-            <button
-              type="button"
-              class="reel-toggle-btn"
-              data-reel-toggle
-              aria-label="播放实机预览"
-            >
-              <svg
-                class="icon-play"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
+            <div class="reel-progress-track" aria-hidden="true">
+              <div class="reel-progress-fill" data-reel-progress></div>
+            </div>
+            <div class="reel-controls">
+              <button
+                type="button"
+                class="reel-ctrl-btn reel-toggle-btn"
+                data-reel-toggle
+                aria-label="播放实机预览"
               >
-                <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
-              </svg>
-              <svg
-                class="icon-pause"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
+                <svg
+                  class="icon-play"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+                </svg>
+                <svg
+                  class="icon-pause"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="reel-ctrl-btn reel-fs-btn"
+                data-reel-fullscreen
+                aria-label="全屏播放实机预览"
               >
-                <path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z" />
-              </svg>
-            </button>
+                <svg
+                  class="icon-fs-enter"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                </svg>
+                <svg
+                  class="icon-fs-exit"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                </svg>
+              </button>
+            </div>
           </div>
           <p class="work-reel-caption">{showcase.reel.caption}</p>
         </div>
@@ -672,9 +708,25 @@ const workSpeculationRules = JSON.stringify({
       );
     }
 
-    // 3. Deferred poster hydration + Gameplay Reel smart viewport playback + WCAG 2.2.2 Pause/Play control
-    const reel = document.querySelector<HTMLVideoElement>("[data-showcase-reel]");
+    // 3. Deferred poster hydration + Gameplay Reel smart viewport playback + WCAG 2.2.2 Pause/Play + 3-tier Fullscreen
+    interface WebkitFullscreenDocument extends Document {
+      webkitFullscreenElement?: Element | null;
+      webkitFullscreenEnabled?: boolean;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    }
+    interface WebkitFullscreenElement extends HTMLElement {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    }
+    interface WebkitFullscreenVideo extends HTMLVideoElement {
+      webkitEnterFullscreen?: () => void;
+      webkitExitFullscreen?: () => void;
+    }
+
+    const reelFrame = document.querySelector<WebkitFullscreenElement>("[data-reel-frame]");
+    const reel = document.querySelector<WebkitFullscreenVideo>("[data-showcase-reel]");
     const reelBtn = document.querySelector<HTMLButtonElement>("[data-reel-toggle]");
+    const reelFsBtn = document.querySelector<HTMLButtonElement>("[data-reel-fullscreen]");
+    const reelProgress = document.querySelector<HTMLElement>("[data-reel-progress]");
     if (reel) {
       const hydratePoster = () => {
         if (reel.getAttribute("poster")) return;
@@ -717,16 +769,150 @@ const workSpeculationRules = JSON.stringify({
       );
       posterObserver.observe(reel);
 
-      if (reelBtn) {
-        let userPaused = reducedMotionQuery.matches;
-        let inView = false;
-
-        const syncReelUi = () => {
-          const isPlaying = !reel.paused;
-          reelBtn.classList.toggle("is-playing", isPlaying);
-          reelBtn.setAttribute("aria-label", isPlaying ? "暂停实机预览" : "播放实机预览");
+      // Subtle playback progress hairline
+      if (reelProgress) {
+        const updateReelProgress = () => {
+          const ratio =
+            Number.isFinite(reel.duration) && reel.duration > 0
+              ? Math.max(0, Math.min(1, reel.currentTime / reel.duration))
+              : 0;
+          reelProgress.style.transform = `scaleX(${ratio})`;
         };
+        reel.addEventListener("timeupdate", updateReelProgress);
+        reel.addEventListener("loadedmetadata", updateReelProgress);
+      }
 
+      let userPaused = reducedMotionQuery.matches;
+      let inView = false;
+      let pseudoFs = false;
+      let iosNativeFs = false;
+
+      const syncReelUi = () => {
+        if (!reelBtn) return;
+        const isPlaying = !reel.paused;
+        reelBtn.classList.toggle("is-playing", isPlaying);
+        reelBtn.setAttribute("aria-label", isPlaying ? "暂停实机预览" : "播放实机预览");
+      };
+
+      const getNativeFsEl = (): Element | null =>
+        document.fullscreenElement ??
+        (document as WebkitFullscreenDocument).webkitFullscreenElement ??
+        null;
+
+      const isFullscreenActive = (): boolean =>
+        pseudoFs ||
+        iosNativeFs ||
+        (reelFrame !== null && getNativeFsEl() === reelFrame) ||
+        getNativeFsEl() === reel;
+
+      const syncFsUi = () => {
+        const active = isFullscreenActive();
+        if (reelFsBtn) {
+          reelFsBtn.classList.toggle("is-fullscreen", active);
+          reelFsBtn.setAttribute("aria-label", active ? "退出全屏" : "全屏播放实机预览");
+        }
+        reelFrame?.classList.toggle("is-pseudo-fullscreen", pseudoFs);
+        document.documentElement.classList.toggle("is-reel-fullscreen", active);
+        if (!active) {
+          reelFrame?.closest(".work-reel-section")?.classList.add("is-revealed");
+          if (!inView && !reel.paused) {
+            reel.pause();
+          }
+        }
+      };
+
+      const enterFallbackFullscreen = () => {
+        if (typeof reel.webkitEnterFullscreen === "function" && reel.readyState >= 1) {
+          try {
+            reel.webkitEnterFullscreen();
+            return;
+          } catch {
+            // proceed to CSS fixed-viewport fallback
+          }
+        }
+        pseudoFs = true;
+        syncFsUi();
+      };
+
+      const enterFullscreen = () => {
+        hydratePoster();
+        if (reel.paused) {
+          userPaused = false;
+          reel.play().catch(() => syncReelUi());
+        }
+        document.documentElement.classList.add("is-reel-fullscreen");
+        const fsDoc = document as WebkitFullscreenDocument;
+        const fsEnabled = document.fullscreenEnabled ?? fsDoc.webkitFullscreenEnabled ?? true;
+        if (reelFrame && fsEnabled && typeof reelFrame.requestFullscreen === "function") {
+          reelFrame.requestFullscreen().catch(() => enterFallbackFullscreen());
+          return;
+        }
+        if (reelFrame && fsEnabled && typeof reelFrame.webkitRequestFullscreen === "function") {
+          try {
+            reelFrame.webkitRequestFullscreen();
+            return;
+          } catch {
+            enterFallbackFullscreen();
+            return;
+          }
+        }
+        enterFallbackFullscreen();
+      };
+
+      const exitFullscreen = () => {
+        if (pseudoFs) {
+          pseudoFs = false;
+          syncFsUi();
+          reelFsBtn?.focus();
+          return;
+        }
+        if (iosNativeFs && typeof reel.webkitExitFullscreen === "function") {
+          try {
+            reel.webkitExitFullscreen();
+          } catch {
+            // native iOS dismissal will fire webkitendfullscreen
+          }
+        } else if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {
+            syncFsUi();
+          });
+        } else if ((document as WebkitFullscreenDocument).webkitFullscreenElement) {
+          (document as WebkitFullscreenDocument).webkitExitFullscreen?.();
+        }
+      };
+
+      const toggleFullscreen = () => {
+        if (isFullscreenActive()) {
+          exitFullscreen();
+        } else {
+          enterFullscreen();
+        }
+      };
+
+      reelFsBtn?.addEventListener("click", toggleFullscreen);
+      reel.addEventListener("dblclick", toggleFullscreen);
+      document.addEventListener("fullscreenchange", syncFsUi);
+      document.addEventListener("webkitfullscreenchange", syncFsUi);
+      reel.addEventListener("webkitbeginfullscreen", () => {
+        iosNativeFs = true;
+        syncFsUi();
+      });
+      reel.addEventListener("webkitendfullscreen", () => {
+        iosNativeFs = false;
+        syncFsUi();
+        syncReelUi();
+        if (inView && !userPaused && !document.hidden) {
+          reel.play().catch(() => syncReelUi());
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && pseudoFs) {
+          e.preventDefault();
+          exitFullscreen();
+        }
+      });
+
+      if (reelBtn) {
         reel.addEventListener("play", syncReelUi);
         reel.addEventListener("pause", syncReelUi);
         syncReelUi();
@@ -747,6 +933,7 @@ const workSpeculationRules = JSON.stringify({
           const reelObserver = new IntersectionObserver(
             (entries) => {
               inView = entries.some((e) => e.isIntersecting);
+              if (isFullscreenActive()) return;
               if (inView && !userPaused && !document.hidden) {
                 reel.play().catch(() => syncReelUi());
               } else if (!inView && !reel.paused) {
@@ -778,7 +965,7 @@ const workSpeculationRules = JSON.stringify({
         document.addEventListener("visibilitychange", () => {
           if (document.hidden && !reel.paused) {
             reel.pause();
-          } else if (!document.hidden && inView && !userPaused) {
+          } else if (!document.hidden && (inView || isFullscreenActive()) && !userPaused) {
             reel.play().catch(() => syncReelUi());
           }
         });

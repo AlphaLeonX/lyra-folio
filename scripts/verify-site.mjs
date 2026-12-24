@@ -470,6 +470,75 @@ try {
           return v ? v.paused : null;
         });
         assert(beforeState !== afterState, `${wp.slug} reel pause/play button toggles playback`, `${beforeState} -> ${afterState}`);
+
+        const fsBtn = page.locator("[data-reel-fullscreen]");
+        const fsInit = await page.evaluate(() => {
+          const btn = document.querySelector("[data-reel-fullscreen]");
+          if (!btn) return null;
+          const r = btn.getBoundingClientRect();
+          return {
+            visible: r.width > 0 && r.height > 0,
+            label: btn.getAttribute("aria-label"),
+          };
+        });
+        assert(
+          fsInit && fsInit.visible && fsInit.label === "全屏播放实机预览",
+          `${wp.slug} fullscreen button visible with initial aria-label`,
+          JSON.stringify(fsInit)
+        );
+
+        await fsBtn.click();
+        await page.waitForTimeout(250);
+        const fsEntered = await page.evaluate(() => {
+          const frame = document.querySelector("[data-reel-frame]");
+          const v = document.querySelector("video[data-showcase-reel]");
+          const btn = document.querySelector("[data-reel-fullscreen]");
+          return {
+            active:
+              frame !== null &&
+              (document.fullscreenElement === frame ||
+                frame.classList.contains("is-pseudo-fullscreen")),
+            hasClass: btn?.classList.contains("is-fullscreen") ?? false,
+            label: btn?.getAttribute("aria-label") ?? null,
+            objectFit: v ? getComputedStyle(v).objectFit : null,
+            playing: v ? !v.paused : false,
+          };
+        });
+        assert(
+          fsEntered.active &&
+            fsEntered.hasClass &&
+            fsEntered.label === "退出全屏" &&
+            fsEntered.objectFit === "contain" &&
+            fsEntered.playing,
+          `${wp.slug} enters fullscreen cleanly with contain fit & active playback`,
+          JSON.stringify(fsEntered)
+        );
+
+        if (wp.slug === "still-2008") {
+          await page.screenshot({
+            path: path.join(SCREENSHOT_DIR, "desktop-work-still-reel-fullscreen.png"),
+          });
+        }
+
+        await fsBtn.click();
+        await page.waitForTimeout(250);
+        const fsExited = await page.evaluate(() => {
+          const frame = document.querySelector("[data-reel-frame]");
+          const btn = document.querySelector("[data-reel-fullscreen]");
+          return {
+            active:
+              frame !== null &&
+              (document.fullscreenElement === frame ||
+                frame.classList.contains("is-pseudo-fullscreen")),
+            hasClass: btn?.classList.contains("is-fullscreen") ?? false,
+            label: btn?.getAttribute("aria-label") ?? null,
+          };
+        });
+        assert(
+          !fsExited.active && !fsExited.hasClass && fsExited.label === "全屏播放实机预览",
+          `${wp.slug} exits fullscreen cleanly & restores aria-label`,
+          JSON.stringify(fsExited)
+        );
       }
 
       if (wp.slug === "redline-2011") {
