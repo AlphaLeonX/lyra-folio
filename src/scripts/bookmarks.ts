@@ -214,13 +214,13 @@ function readMorse2009(): BookmarkSummary | null {
   if (reachedTrueEnd) {
     return {
       slug: "morse-2009",
-      text: cgCount > 0 ? `已终幕 · ${cgCount}/5 帧` : "已终幕",
+      text: cgCount > 0 ? `已终幕 · ${cgCount}/6 帧` : "已终幕",
     };
   }
 
   const actLabel = rawSave.currentAct ? MORSE_ACT_LABELS[rawSave.currentAct] : undefined;
   if (actLabel) {
-    const suffix = cgCount > 0 ? ` · ${cgCount}/5 帧` : "";
+    const suffix = cgCount > 0 ? ` · ${cgCount}/6 帧` : "";
     return {
       slug: "morse-2009",
       text: `读至${actLabel}${suffix}`,
@@ -228,7 +228,7 @@ function readMorse2009(): BookmarkSummary | null {
   }
 
   if (cgCount > 0) {
-    return { slug: "morse-2009", text: `已收集 ${cgCount}/5 帧` };
+    return { slug: "morse-2009", text: `已收集 ${cgCount}/6 帧` };
   }
 
   return null;

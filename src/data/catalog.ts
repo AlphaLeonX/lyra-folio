@@ -251,7 +251,7 @@ export const WORKS: readonly WorkEntry[] = [
     sourceBasis:
       "改编自 2009 年 1 月 23 日百度贴吧·密码吧真实帖《求救，我已经快想爆了。》",
     answerFirstSummary:
-      "《五次折叠（Five Folds）》是 Lyra（天琴座）最新上线的免费网页互动解谜视觉小说，改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》。全作以 2009 年 Windows XP 桌面与拟物道具还原从凌晨 04:12 到晚上 20:00 的十六小时接力破译，含 6 幕、5 张关键情绪 CG、5 张剧场背景与 4 张角色立绘，设 1 个真结局与 2 个隐藏分支结局，免费免安装、进度本地保存。",
+      "《五次折叠（Five Folds）》是 Lyra（天琴座）最新上线的免费网页互动解谜视觉小说，改编自 2009 年 1 月 23 日百度贴吧·密码吧真实求助帖《求救，我已经快想爆了。》。全作以 2009 年 Windows XP 桌面与拟物道具还原从凌晨 04:12 到晚上 20:00 的十六小时接力破译，含 6 幕、6 张关键情绪 CG、5 张剧场背景与 4 张角色立绘，设 1 个真结局与 2 个隐藏分支结局，免费免安装、进度本地保存。",
     synopsisParagraphs: [
       "2009 年腊月廿八凌晨四点，一名男生在百度贴吧·密码吧发出求助：他收到了一串怎么都解不开的电码，而对方只给了当天晚上二十点整的期限。",
       "从早上的第一条回复到傍晚的几轮走偏，素不相识的吧友一楼接一楼地帮忙试错、顺着线索往下查，一直接力到晚上八点。为保留未读体验，本档案页不剧透具体解法和谜底。",
@@ -268,9 +268,9 @@ export const WORKS: readonly WorkEntry[] = [
     ],
     metrics: {
       chaptersCount: 6,
-      cgCount: 5,
+      cgCount: 6,
       bgCount: 5,
-      cgNote: "5 张关键情绪 CG / 5 张剧场背景",
+      cgNote: "6 张关键情绪 CG / 5 张剧场背景",
       endingsSummary: "1 个真结局 + 2 个隐藏分支结局",
       audioSummary: "纯 Web Audio 合成 4 段情景配乐 + 复古桌面/电报/九宫格音效",
       readingTime: "约 20—30 分钟",
@@ -309,12 +309,12 @@ export const WORKS: readonly WorkEntry[] = [
       },
     ],
     datePublished: "2026-12-23",
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     bookmark: {
       kind: "morse-2009",
       keys: ["morse_2009_save_v2", "morse_2009_save_v1"],
       totalChapters: 6,
-      totalCgs: 5,
+      totalCgs: 6,
     },
   },
   {
