@@ -115,7 +115,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "01 · 2011.03 广州",
         title: "石沉大海的求助帖",
         copy: [
-          "岭南回南天阴雨未停。走投无路的母亲发起求助帖，几天过去，帖子沉在无人问津的角落。",
+          "她照着纸条一字一字敲完求助帖。帖子发出去几天，底下几乎没人回。",
         ],
         alt: "2011 年城中村昏暗网吧里坐在旧显示器前的母亲林秀兰",
         layout: "right",
@@ -123,9 +123,9 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       {
         id: "desk",
         eyebrow: "02 · 同一晚",
-        title: "棋盘 & 推手",
+        title: "棋盘与推手",
         copy: [
-          "几公里外的出租屋里，小版主陆金川盯着发白的显示器。既然规规矩矩发帖没人看，他打算换个法子，把全城的目光拉过来。",
+          "几公里外的出租屋里，版主陆金川盯着冷清的帖子。既然规规矩矩发帖没人看，他打算换个法子，把全城的目光拉过来。",
         ],
         alt: "出租屋书桌前盯着发白 CRT 显示器推演方案的陆金川",
         layout: "left",
@@ -137,7 +137,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         copy: [
           "善意与欺骗，从这一刻起再难划清界线。",
         ],
-        alt: "雨天购书中心外记者周宁向陆金川递出写满疑问的便签",
+        alt: "雨天购书中心外记者周宁向陆金川递出写着手机号的纸条",
         layout: "right",
       },
       {
@@ -195,7 +195,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         depth: 0.36,
       },
     ],
-    tagline: "“白菜，烟花好看吗？”——“好看极了。”",
+    tagline: "“烟花好看吗？”——“好看极了。”",
     reel: {
       mp4Src: "/media/fireworks-1999-reel.mp4",
       posterWebp: "/media/fireworks-1999-poster.webp",
@@ -206,12 +206,12 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
     beats: [
       {
         id: "desk",
-        eyebrow: "01 · 1998 深秋",
+        eyebrow: "01 · 1998 冬夜",
         title: "桌洞里的纸条",
         copy: [
-          "晚自习教室课桌下的悄悄握手。",
+          "晚自习教室课桌下悄悄牵手。",
         ],
-        alt: "晚自习教室课桌下悄悄握手的少年与白菜",
+        alt: "晚自习教室课桌下悄悄牵手的少年与白菜",
         layout: "right",
       },
       {
@@ -219,7 +219,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "02 · 平安夜",
         title: "结冰的“圣水”",
         copy: [
-          "零下几度的县城教堂外，她鼓着脸戳着盆里结冰的泥水。那时候的冬天很冷，但十七岁的青春却是温暖的。",
+          "她冻得脸蛋通红，鼓起腮帮子、微微皱起眉头瞪着我。",
         ],
         alt: "平安夜县城教堂外鼓着脸戳盆里结冰泥水的白菜",
         layout: "left",
@@ -239,7 +239,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "04 · 1999—2004",
         title: "三百公里与绿皮车",
         copy: [
-          "高考完坐绿皮车去了三百公里外的省城。排队打 201 电话卡的寒风、爱华随身听，还有那几条一念之差的岔路。",
+          "那天火车开走时，带走的不仅是她，好像也带走了我的大半个青春。",
         ],
         alt: "站台边绿皮火车车窗探出身挥手告别的白菜",
         layout: "left",
@@ -254,7 +254,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       { id: "candy_cool_smile", name: "糖果", role: "省城同学" },
     ],
     footerBoundaryNote:
-      "非商业致敬改编自经典网络长文《高中最疯狂的事情》",
+      "致敬改编自经典网络长文《高中最疯狂的事情》",
   },
   "still-2008": {
     theme: {
@@ -291,8 +291,8 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
     beats: [
       {
         id: "sunset",
-        eyebrow: "01 · 2004 夏末",
-        title: "夕阳里的楼梯口",
+        eyebrow: "01 · 2005 秋",
+        title: "楼梯口上初见",
         copy: [
           "那会儿正是傍晚，夕阳斜斜照在她脸上，看上去还挺不错。",
         ],
@@ -304,7 +304,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "02 · 2005 秋雨",
         title: "输液室里的《夜曲》",
         copy: [
-          "我搬了个凳子坐她旁边，怕她无聊，和她一起听我的MP3。",
+          "我搬了个凳子坐她旁边，怕她无聊，和她一起听我的 MP3。",
         ],
         alt: "雨夜医院输液室里两人共用一副 MP3 耳机静静靠坐",
         layout: "left",
@@ -314,7 +314,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "03 · 2005 冬",
         title: "周二斑马线",
         copy: [
-          "她突然两只手挽住了我的右手。世界上幸福的人到处有，终于也算有了我一个。",
+          "她两只手挽住了我。世界上幸福的人到处有，终于也算有了我一个。",
         ],
         alt: "黄昏街头提着塑料袋穿过斑马线时她挽住他的手臂，她脸上有笑容，很幸福的笑容。",
         layout: "right",
@@ -344,7 +344,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       durationLabel: "0:20",
     },
     footerBoundaryNote:
-      "忠于 2015 年 5 月百度贴吧·曼联吧「衫玔」原帖改编",
+      "致敬百度贴吧·曼联吧神贴《七年了，我还是很想你》，原作者「衫玔」",
   },
   "morse-2009": {
     theme: {
@@ -384,7 +384,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "01 · 2009.01.23 04:12",
         title: "凌晨四点的求助帖",
         copy: [
-          "速溶咖啡早凉透了，稿纸写废了好几张。屋里静得只听见机箱风扇嗡嗡响，他在密码吧敲下《求救，我已经快想爆了。》。",
+          "稿纸写满了好几张，屋里静得只听见机箱风扇嗡嗡响，他在密码吧敲下《求救，我已经快想爆了。》。",
         ],
         alt: "冬夜台灯下伏案对着笔记本与草稿纸思考的少年背侧插画",
         layout: "right",
@@ -404,7 +404,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
         eyebrow: "03 · 20:15 路灯下",
         title: "那通四十一分钟的电话",
         copy: [
-          "从手机发帖到重新坐回电脑前，原帖里空出了四十一分钟。冬夜路灯下哈出的白气，替那个下午留下了回音。",
+          "从手机发帖到重新坐回电脑前，原帖里空出了四十一分钟。巷口飘着细雪，他蹲在路灯下的石阶上，举着发烫的直板机笑了很久。",
         ],
         alt: "雪夜巷口路灯下捧着银色直板手机微笑通话的少年",
         layout: "right",
@@ -412,7 +412,7 @@ export const WORK_SHOWCASES: Record<WorkSlug, WorkShowcase> = {
       {
         id: "notebook",
         eyebrow: "04 · 她的横格草稿本",
-        title: "十六小时后的回音",
+        title: "五层折叠的密码",
         copy: [
           "为保留拆谜的乐趣，这里不写推演过程和谜底。通关后解锁 60 秒反向视角、270 楼原帖存档与可分享的 2026 加密信笺。",
         ],

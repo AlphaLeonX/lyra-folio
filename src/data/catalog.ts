@@ -456,9 +456,9 @@ export const WORKS: readonly WorkEntry[] = [
     genreSchema: ["Interactive Fiction", "Visual Novel", "Coming-of-Age"],
     accentDark: "#E2A857",
     accentLight: "#9C6418",
-    cardSubtitle: "“白菜，烟花好看吗？”——“好看极了。”",
+    cardSubtitle: "“烟花好看吗？”——“好看极了。”",
     coverFocal: "56% 32%",
-    epigraph: "“白菜，烟花好看吗？”——“好看极了。”",
+    epigraph: "“烟花好看吗？”——“好看极了。”",
     sourceBasis: "致敬经典网络长文原著《高中最疯狂的事情》",
     answerFirstSummary:
       "《一九九九·六点整的烟花》是 Lyra（天琴座）收录的第一部免费网页互动视觉小说，致敬经典网络长文《高中最疯狂的事情》。故事从 1998 年深秋高三桌洞纸条、1999 年寒冬六点整操场烟花写起，延续到高考后隔着三百公里的异地岁月。全作共 6 幕、33 张插画、36 张场景背景，内置 201 电话卡、BP 机、OICQ 等旧物件互动，手机、微信与桌面浏览器打开即读。",
